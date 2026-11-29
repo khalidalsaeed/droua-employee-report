@@ -293,18 +293,53 @@ test("رحلات الموظفين في المتصفّح", { skip: SKIP, timeout:
       await page.waitForSelector(".ht-fly.go", { timeout: 2000 });
       const fly = await page.evaluate(() => {
         const f = document.querySelector(".ht-fly");
-        const cs = getComputedStyle(f);
-        return { blur: cs.backdropFilter || cs.webkitBackdropFilter, text: f.textContent.trim(),
-          plane: getComputedStyle(f.querySelector(".ht-fly-plane")).animationName, url: location.pathname };
+        return { text: f.textContent.trim(), plane: getComputedStyle(f.querySelector(".ht-fly-plane")).animationName,
+          trail: getComputedStyle(f.querySelector(".ht-fly-trail")).animationName, url: location.pathname };
       });
-      assert.match(fly.blur, /blur/);
-      assert.equal(fly.text, "جاري فتح متابعة الرحلات");
+      assert.equal(fly.text, "متابعة الرحلات");
       assert.equal(fly.plane, "ht-fly");
+      assert.equal(fly.trail, "ht-trail");
       assert.equal(fly.url, "/", "لم ينتقل فورًا");
-      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, "transition.png") });
-      await page.waitForURL(`${base}/staff-travel.html`, { timeout: 5000 });
+      /* التسلسل في لحظات محدّدة: نوقف الحركات ونضعها على الزمن المطلوب
+         (currentTime يشمل التأخير)، فالقياس لا يتأثّر بسرعة الجهاز. */
+      const at = (ms) => page.evaluate((ms) => {
+        const f = document.querySelector(".ht-fly");
+        for (const a of f.getAnimations({ subtree: true })) { a.pause(); a.currentTime = ms; }
+        const op = (sel) => Number(getComputedStyle(f.querySelector(sel)).opacity);
+        const blur = (getComputedStyle(f).backdropFilter || getComputedStyle(f).webkitBackdropFilter || "").match(/blur\(([\d.]+)px\)/);
+        const tf = new DOMMatrix(getComputedStyle(f.querySelector(".ht-fly-plane")).transform);
+        return { blur: blur ? Number(blur[1]) : 0, bg: Number((getComputedStyle(f).backgroundColor.match(/[\d.]+(?=\))/) || [1])[0]),
+          plane: op(".ht-fly-plane"), planeX: tf.m41, title: op(".ht-fly-t") };
+      }, ms);
+      const p0 = await at(0), p175 = await at(175), p350 = await at(350), p780 = await at(780), p1150 = await at(1150),
+        p1200 = await at(1200), p1550 = await at(1550), p1900 = await at(1900), p2150 = await at(2150);
+      /* 0–350: الضبابية تتدرّج */
+      assert.ok(p0.blur < 0.5 && p175.blur > 1 && p175.blur < p350.blur && p350.blur >= 7.5, JSON.stringify([p0, p175, p350]));
+      assert.equal(p175.plane, 0, "لا طائرة قبل 350ms");
+      assert.equal(p175.title, 0);
+      /* 350–1200: الطائرة تعبر */
+      assert.equal(p350.plane, 0);
+      assert.ok(p780.plane > 0.9, `الطائرة ظاهرة منتصف العبور ${p780.plane}`);
+      assert.ok(p780.planeX < p350.planeX && p1150.planeX < p780.planeX, "تتحرّك نحو اليسار");
+      assert.equal(p1200.plane, 0, "خرجت عند 1200ms");
+      assert.equal(p780.title, 0, "العبارة لا تسبق الطائرة");
+      /* 1200–1900: العبارة تظهر بتلاشٍ ناعم */
+      assert.equal(p1200.title, 0);
+      assert.ok(p1550.title > 0.2 && p1550.title < 0.95, `منتصف الظهور ${p1550.title}`);
+      assert.ok(p1900.title > 0.99, `مكتملة عند 1900ms ${p1900.title}`);
+      /* 1900–2200: العبارة تختفي والغلالة تكتمل */
+      assert.ok(p2150.title < 0.3, `تختفي ${p2150.title}`);
+      assert.ok(p2150.bg > 0.85 && p1900.bg < 0.7, `الغلالة ${p1900.bg} ← ${p2150.bg}`);
+      if (SHOTS) {
+        for (const [ms, n] of [[200, "1-blur"], [780, "2-plane"], [1700, "3-title"], [2120, "4-out"]]) {
+          await at(ms);
+          await page.screenshot({ path: path.join(SHOTS, `transition-${n}.png`) });
+        }
+      }
+      await page.evaluate(() => { for (const a of document.querySelector(".ht-fly").getAnimations({ subtree: true })) a.play(); });
+      await page.waitForURL(`${base}/staff-travel.html`, { timeout: 8000 });
       const dt = Date.now() - t0;
-      assert.ok(dt >= 500 && dt < 2500, `مدّة الانتقال ${dt}ms`);
+      assert.ok(dt >= 2150 && dt < 4000, `مدّة الانتقال ${dt}ms`);
       await page.waitForSelector("#tvList", { timeout: 10000 });
       await page.goBack();
       await page.waitForURL(`${base}/`);
@@ -340,7 +375,7 @@ test("رحلات الموظفين في المتصفّح", { skip: SKIP, timeout:
       assert.equal(r.reduced, true);
       assert.equal(r.plane, "none");
       await page.waitForURL(`${base}/staff-travel.html`, { timeout: 5000 });
-      assert.ok(Date.now() - t0 < 1200, `انتقال سريع ${Date.now() - t0}ms`);
+      assert.ok(Date.now() - t0 < 1500, `انتقال سريع ${Date.now() - t0}ms`);
       /* التوسيع بلا حركة */
       await page.goBack();
       await page.waitForSelector("#homeTravel .ht-toggle", { timeout: 10000 });

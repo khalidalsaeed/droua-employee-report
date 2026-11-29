@@ -102,34 +102,54 @@
 @media(max-width:639px){.ht-foot{justify-content:stretch}.ht-open{flex:1 1 100%}}
 
 /* ── حركة الانتقال إلى صفحة الرحلات ──
-   طبقة ثابتة: ضبابية خفيفة للمشهد (backdrop-filter، بلا إعادة تخطيط)،
-   طائرة تعبر الشاشة من اليمين إلى اليسار (اتجاه القراءة)، ونصّ هادئ.
-   الحركة على transform و opacity وحدهما. */
-.ht-fly{position:fixed;inset:0;z-index:400;display:grid;place-items:center;pointer-events:all;overflow:hidden;
-  background:rgba(245,242,236,.55);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);opacity:0;
-  transition:opacity 180ms ease,backdrop-filter 260ms ease,-webkit-backdrop-filter 260ms ease}
-.ht-fly.go{opacity:1;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-.ht-fly-plane{position:absolute;top:44%;inset-inline-start:0;color:var(--slate);line-height:0;
-  transform:translate3d(30vw,12px,0) rotate(-8deg);opacity:0}
-.ht-fly-plane svg{transform:scaleX(-1);filter:drop-shadow(0 8px 14px rgba(22,40,59,.28))}
-.ht-fly.go .ht-fly-plane{animation:ht-fly 560ms cubic-bezier(.55,.05,.35,1) forwards}
-@keyframes ht-fly{
-  0%{transform:translate3d(30vw,14px,0) rotate(-6deg);opacity:0}
-  15%{opacity:1}
-  85%{opacity:1}
-  100%{transform:translate3d(-112vw,-26px,0) rotate(-12deg);opacity:0}
+   طبقة ثابتة بتسلسل واحد مدّته 2200ms (يطابق NAV_MS في home-travel.js):
+     0–350      الضبابية تظهر تدريجيًا (backdrop-filter، بلا إعادة تخطيط)
+     350–1200   الطائرة تدخل وتعبر الشاشة من اليمين إلى اليسار، وخلفها أثر خفيف
+     1200–1900  «متابعة الرحلات» تظهر في المنتصف بتلاشٍ ناعم
+     1900–2200  النصّ يتلاشى والغلالة تكتمل بلون الصفحة، ثم الانتقال
+   كل مرحلة ease-in-out، والحركة على transform و opacity وحدهما. الغلالة
+   الأخيرة بلون خلفية الصفحة التالية، فلا يعود المشهد حادًّا قبل الانتقال
+   ولا ومضة بين الصفحتين. */
+.ht-fly{--ht-io:cubic-bezier(.65,0,.35,1);
+  position:fixed;inset:0;z-index:400;display:grid;place-items:center;pointer-events:all;overflow:hidden;
+  background:rgba(245,242,236,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px)}
+.ht-fly.go{animation:ht-veil 2200ms linear forwards}
+@keyframes ht-veil{
+  0%{background:rgba(245,242,236,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);animation-timing-function:var(--ht-io)}
+  15.9%{background:rgba(245,242,236,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  86.4%{background:rgba(245,242,236,.56);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation-timing-function:var(--ht-io)}
+  100%{background:rgba(245,242,236,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 }
-.ht-fly-trail{position:absolute;top:calc(44% + 22px);inset-inline:0;height:2px;
-  background:linear-gradient(to left,transparent,rgba(169,133,68,.55) 40%,transparent);transform:scaleX(0);transform-origin:right;opacity:0}
-.ht-fly.go .ht-fly-trail{animation:ht-trail 560ms ease-out forwards}
-@keyframes ht-trail{0%{transform:scaleX(0);opacity:0}40%{opacity:1}100%{transform:scaleX(1);opacity:0}}
-.ht-fly-t{margin-top:96px;font-weight:600;font-size:15px;color:var(--slate);letter-spacing:.2px;opacity:0;transform:translateY(6px);
-  transition:opacity 220ms ease 120ms,transform 220ms ease 120ms}
-.ht-fly.go .ht-fly-t{opacity:1;transform:none}
-/* تقليل الحركة: لا طيران ولا انزلاق — تلاشٍ قصير للنصّ ثم الانتقال. */
+.ht-fly-plane{position:absolute;top:calc(50% - 23px);inset-inline-start:0;color:var(--slate);line-height:0;
+  transform:translate3d(30vw,18px,0) rotate(-4deg);opacity:0;will-change:transform,opacity}
+.ht-fly-plane svg{transform:scaleX(-1);filter:drop-shadow(0 10px 16px rgba(22,40,59,.25))}
+.ht-fly.go .ht-fly-plane{animation:ht-fly 850ms var(--ht-io) 350ms forwards}
+@keyframes ht-fly{
+  0%{transform:translate3d(30vw,18px,0) rotate(-4deg);opacity:0}
+  18%{opacity:1}
+  82%{opacity:1}
+  100%{transform:translate3d(-112vw,-30px,0) rotate(-10deg);opacity:0}
+}
+.ht-fly-trail{position:absolute;top:calc(50% + 6px);inset-inline:0;height:2px;
+  background:linear-gradient(to left,transparent,rgba(169,133,68,.5) 45%,transparent);
+  transform:scaleX(0);transform-origin:right;opacity:0;will-change:transform,opacity}
+.ht-fly.go .ht-fly-trail{animation:ht-trail 850ms var(--ht-io) 350ms forwards}
+@keyframes ht-trail{0%{transform:scaleX(0);opacity:0}35%{opacity:.9}100%{transform:scaleX(1);opacity:0}}
+.ht-fly-t{font-family:var(--serif);font-weight:700;font-size:26px;color:var(--slate);letter-spacing:-.01em;
+  opacity:0;transform:translateY(8px);will-change:transform,opacity}
+@media(min-width:768px){.ht-fly-t{font-size:32px}}
+.ht-fly.go .ht-fly-t{animation:ht-title 1000ms linear 1200ms forwards}
+@keyframes ht-title{
+  0%{opacity:0;transform:translateY(8px);animation-timing-function:var(--ht-io)}
+  70%{opacity:1;transform:none;animation-timing-function:var(--ht-io)}
+  100%{opacity:0;transform:translateY(-4px)}
+}
+/* تقليل الحركة: لا طيران ولا انزلاق ولا ضبابية متحرّكة — غلالة ثابتة
+   والعبارة تظهر وتختفي بتلاشٍ قصير، ثم الانتقال (NAV_MS_REDUCED). */
 .ht-fly.reduced .ht-fly-plane,.ht-fly.reduced .ht-fly-trail{display:none}
-.ht-fly.reduced,.ht-fly.reduced .ht-fly-t{transition-duration:80ms;transition-delay:0s;transform:none}
-.ht-fly.reduced.go{-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.ht-fly.reduced.go{animation:none;background:rgba(245,242,236,.92)}
+.ht-fly.reduced.go .ht-fly-t{animation:ht-fade 400ms ease-in-out forwards;transform:none}
+@keyframes ht-fade{0%{opacity:0}40%{opacity:1}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){
   .ht-more{animation:none}
   .ht-toggle svg,.ht-card{transition:none}

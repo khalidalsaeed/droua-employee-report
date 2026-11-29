@@ -22,8 +22,8 @@ const HomeTravel = (function () {
   const LIMIT = 6;               // بطاقات الرئيسية
   const RECENT_RETURN_DAYS = 7;  // العائدون يظهرون أسبوعًا بعد العودة ثم يغيبون عن اللمحة
   const PAGE = "/staff-travel.html";
-  const NAV_MS = 650;            // مدّة الحركة قبل الانتقال
-  const NAV_MS_REDUCED = 120;
+  const NAV_MS = 2200;           // مدّة الحركة قبل الانتقال (التسلسل في home-travel.css)
+  const NAV_MS_REDUCED = 400;    // تقليل الحركة: تلاشٍ قصير فقط
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const svg = (p, s) => `<svg width="${s || 16}" height="${s || 16}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${p}</svg>`;
@@ -176,7 +176,7 @@ const HomeTravel = (function () {
     fly.setAttribute("role", "status");
     fly.setAttribute("aria-live", "polite");
     fly.innerHTML = `<span class="ht-fly-trail" aria-hidden="true"></span><span class="ht-fly-plane" aria-hidden="true">${svg(IC.plane, 46)}</span>
-      <span class="ht-fly-t">جاري فتح متابعة الرحلات</span>`;
+      <span class="ht-fly-t">متابعة الرحلات</span>`;
     doc.body.appendChild(fly);
     /* إطار قبل .go ليبدأ الانتقال من حالته الأولى. */
     w.requestAnimationFrame(() => w.requestAnimationFrame(() => fly.classList.add("go")));
@@ -184,7 +184,7 @@ const HomeTravel = (function () {
     const onShow = (ev) => { if (ev.persisted) cleanup(); };
     w.addEventListener("pageshow", onShow);
     w.setTimeout(() => w.location.assign(href), reduced ? NAV_MS_REDUCED : NAV_MS);
-    w.setTimeout(cleanup, 6000);
+    w.setTimeout(cleanup, 8000);
   }
 
   function mount(host, data, opts) {
