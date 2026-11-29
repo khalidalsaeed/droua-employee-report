@@ -450,6 +450,7 @@ footer.site{border-top:1px solid var(--hair);margin-top:30px}
 <link rel="stylesheet" href="/motion.css?v=1">
 <link rel="stylesheet" href="/dashboard-fx.css?v=2">
 <link rel="stylesheet" href="/reminders.css?v=1">
+<link rel="stylesheet" href="/home-travel.css?v=2">
 <link rel="stylesheet" href="/org-chart.css?v=1">
 <link rel="stylesheet" href="/employee-photos.css?v=3">
 <link rel="stylesheet" href="/municipal-cards.css?v=3">
@@ -583,6 +584,13 @@ try{ if(sessionStorage.getItem("droua:welcome")==="1") document.documentElement.
 <section class="block wrap" id="remindersSec" style="display:none">
   <div class="sec-head"><h2>التذكيرات</h2><span class="idx" id="remindersIdx"></span></div>
   <div class="rm" id="docReminders"></div>
+</section>
+
+<!-- رحلات الموظفين — لمحة مختصرة من /staff-travel.html (home-travel.js):
+     البيانات والحالات من مصدر صفحة الرحلات نفسه. staff_travel:view وحدها. -->
+<section class="block wrap" id="travelSec" style="display:none">
+  <div class="sec-head"><h2>رحلات الموظفين</h2><span class="idx" id="travelIdx"></span></div>
+  <div class="ht" id="homeTravel"></div>
 </section>
 
 <section class="block wrap" id="finSec">
@@ -817,6 +825,8 @@ try{ if(sessionStorage.getItem("droua:welcome")==="1") document.documentElement.
 <script src="/motion.js?v=1"></script>
 <script src="/dashboard-fx.js?v=2"></script>
 <script src="/reminders.js?v=2"></script>
+<script src="/staff-travel-status.js?v=3"></script>
+<script src="/home-travel.js?v=2"></script>
 <script src="/org-core.js?v=1"></script>
 <script src="/employee-photos.js?v=1"></script>
 <script src="/org-chart.js?v=2"></script>
@@ -842,7 +852,7 @@ let AJEER = [];
 const ROLE_LABELS_CLIENT={owner:"المالك",admin:"مدير النظام",hr:"الموارد البشرية",finance:"المالية",viewer:"قراءة فقط"};
 /* orgSec يُحرس بصلاحية سجلّ الموظفين: يعرض أسماءهم وبريدهم، و/api/data/org-structure
    يفرض الصلاحية نفسها على الخادم. */
-const SECTION_TO_PAGE={kpiSec:"kpi",finSec:"finance",peopleSec:"employees",ajeerSec:"ajeer",municipalSec:"municipal",ticketsSec:"tickets",orgSec:"employees",contactSec:"contact"};
+const SECTION_TO_PAGE={kpiSec:"kpi",finSec:"finance",peopleSec:"employees",ajeerSec:"ajeer",municipalSec:"municipal",ticketsSec:"tickets",orgSec:"employees",contactSec:"contact",travelSec:"staff_travel"};
 let CURRENT_USER=null;
 /* بطاقة هوية المستخدم وروابط التنقّل انتقلت إلى app-nav.js (درج مشترك لكل
    الصفحات)؛ ما يبقى هنا هو إظهار أقسام هذه الصفحة حسب الصلاحية. */
@@ -2179,6 +2189,8 @@ function showSkeletons(){
   if(g) g.innerHTML='<div class="u-skeleton u-skeleton-card"></div>'.repeat(3);
   const a=document.getElementById("ajeerGrid");
   if(a) a.innerHTML='<div class="u-skeleton u-skeleton-card"></div>'.repeat(2);
+  const t=document.getElementById("homeTravel");
+  if(t) t.innerHTML='<div class="ht-grid"><div class="u-skeleton u-skeleton-card"></div><div class="u-skeleton u-skeleton-card"></div></div>';
 }
 /* ---------- التذكيرات (reminders.js) ----------
    الإجراءات معالجات قائمة في هذه الصفحة — لا وظيفة جديدة: درج الموظف،
@@ -2215,14 +2227,18 @@ function mountReminders(){
     },
   });
 }
-/* تأشيرات رحلات موظفي ذروة القائمة — staff_travel:view وحدها. فشلها لا
-   يمسّ بقية التذكيرات. */
+/* رحلات الموظفين — staff_travel:view وحدها. طلب واحد يغذّي تأشيرات
+   التذكيرات وقسم «رحلات الموظفين» معًا. فشله لا يمسّ بقية الصفحة. */
 async function loadTravelReminders(){
   if(!AdminUI.can("staff_travel","view")) return;
+  const host=document.getElementById("homeTravel");
   try{
     const j=await AdminUI.api("GET","/api/data/staff-travel");
     syncLateSource({travel:{items:j.items||[],people:j.people||[]}});
-  }catch(err){ /* تبقى التذكيرات الأخرى كما هي */ }
+    if(host) HomeTravel.mount(host,j,{idx:document.getElementById("travelIdx")});
+  }catch(err){
+    if(host) host.innerHTML=`<div class="ht-empty"><div><b>تعذّر تحميل الرحلات</b><span>أعد تحميل الصفحة أو افتح <a href="/staff-travel.html">متابعة الرحلات</a>.</span></div></div>`;
+  }
 }
 (async function boot(){
   showSkeletons();

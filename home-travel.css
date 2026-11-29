@@ -1,0 +1,157 @@
+/* home-travel.css — قسم «رحلات الموظفين» في الصفحة الرئيسية (home-travel.js).
+   =========================================================================
+   أخفّ من صفحة الرحلات: بطاقات صغيرة بخطّ زمني رفيع، وألوان الحالات نفسها
+   (staff-travel.css) معرَّفة هنا محليًا على .ht فلا تمسّ :root في الرئيسية. */
+.ht{
+  --ht-go:var(--ok-line);    --ht-go-ink:var(--ok);    --ht-go-bg:var(--ok-bg);     /* مسافر */
+  --ht-soon:var(--warn-line);--ht-soon-ink:var(--warn);--ht-soon-bg:var(--warn-bg); /* قريب السفر */
+  --ht-back:var(--pend-line);--ht-back-ink:var(--pend);--ht-back-bg:var(--pend-bg); /* عاد */
+  --ht-sch:#8CA0B3;          --ht-sch-ink:#4F6477;     --ht-sch-bg:#EAEFF4;          /* مجدولة */
+  --ht-late:var(--bad-line); --ht-late-ink:var(--bad); --ht-late-bg:var(--bad-bg);  /* بانتظار تأكيد العودة */
+  --ht-rail:#DDD7CB;
+  min-width:0;
+}
+.ht-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+@media(min-width:640px){.ht-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(min-width:1024px){.ht-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ── البطاقة ── */
+.ht-card{--c:var(--ht-sch);position:relative;min-width:0;background:var(--paper-2);border:1px solid var(--hair);
+  border-radius:14px;padding:12px 14px 4px;box-shadow:var(--shadow);overflow:hidden;
+  transition:box-shadow var(--duration-normal,240ms) var(--easing-standard,ease),border-color var(--duration-normal,240ms)}
+.ht-card::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--c)}
+.ht-card.traveling{--c:var(--ht-go)} .ht-card.soon{--c:var(--ht-soon)} .ht-card.returned{--c:var(--ht-back)}
+.ht-card.scheduled{--c:var(--ht-sch)} .ht-card.overdue{--c:var(--ht-late)}
+.ht-card.open{border-color:#D6CFC1}
+@media(hover:hover){.ht-card:hover{box-shadow:0 1px 2px rgba(25,24,21,.05),0 12px 30px -14px rgba(22,40,59,.3)}}
+
+.ht-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.ht-who{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;min-width:0}
+.ht-name{font-weight:700;font-size:14.5px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.ht-src{display:inline-flex;align-items:center;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:700;line-height:1.6;
+  border:1px solid transparent;white-space:nowrap}
+.ht-src.droua{background:var(--slate);color:#fff}
+.ht-src.ajeer{background:var(--brass-soft);color:#7A5C25;border-color:#E6D8BC}
+.ht-chip{flex:none;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.7;white-space:nowrap;border:1px solid transparent}
+.ht-chip.traveling{background:var(--ht-go-bg);color:var(--ht-go-ink);border-color:#CFE3D6}
+.ht-chip.soon{background:var(--ht-soon-bg);color:var(--ht-soon-ink);border-color:#EBDDB8}
+.ht-chip.returned{background:var(--ht-back-bg);color:var(--ht-back-ink);border-color:#CCDCE8}
+.ht-chip.scheduled{background:var(--ht-sch-bg);color:var(--ht-sch-ink);border-color:#D8E0E8}
+.ht-chip.overdue{background:var(--ht-late-bg);color:var(--ht-late-ink);border-color:#EACCC5}
+
+.ht-when{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.ht-when.traveling{color:var(--ht-go-ink)} .ht-when.soon{color:var(--ht-soon-ink)} .ht-when.overdue{color:var(--ht-late-ink)}
+
+/* ── الخطّ الزمني الخفيف ── */
+.ht-line{position:relative;height:18px;margin:8px 5px 2px}
+.ht-rail,.ht-fill{position:absolute;top:8px;height:2px;border-radius:2px}
+.ht-rail{inset-inline:0;background:var(--ht-rail)}
+.ht-fill{inset-inline-start:0;background:var(--c)}
+.ht-line.dashed .ht-fill{background:repeating-linear-gradient(to left,var(--c) 0 5px,transparent 5px 9px)}
+.ht-line.traveling{--c:var(--ht-go)} .ht-line.soon{--c:var(--ht-soon)} .ht-line.returned{--c:var(--ht-back)}
+.ht-line.scheduled{--c:var(--ht-sch)} .ht-line.overdue{--c:var(--ht-late)}
+.ht-dot{position:absolute;top:5px;width:8px;height:8px;border-radius:50%;background:var(--ht-rail)}
+.ht-dot.s{inset-inline-start:-4px;background:var(--c)}
+.ht-dot.e{inset-inline-end:-4px}
+.ht-line.returned .ht-dot.e,.ht-line.overdue .ht-dot.e{background:var(--c)}
+.ht-plane{position:absolute;top:1px;transform:translateX(50%);color:var(--c);line-height:0}
+.ht-plane svg{background:var(--paper-2);border-radius:50%;padding:1px;transform:scaleX(-1)}
+.ht-dates{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink)}
+.ht-dates span{display:flex;align-items:baseline;gap:5px;min-width:0}
+.ht-dates small{font-size:11px;color:var(--ink-soft)}
+.ht-dates b{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ── عرض المزيد ── */
+.ht-toggle{display:flex;align-items:center;justify-content:center;gap:5px;width:calc(100% + 28px);margin:8px -14px 0;min-height:40px;
+  border:0;border-top:1px solid var(--hair-2);background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--slate);cursor:pointer}
+.ht-toggle svg{transition:transform var(--duration-normal,240ms) var(--easing-standard,ease)}
+.ht-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.ht-toggle:focus-visible{outline:2px solid var(--slate);outline-offset:-2px;border-radius:0 0 12px 12px}
+@media(hover:hover){.ht-toggle:hover{background:var(--paper)}}
+.ht-more{padding-top:10px;animation:ht-open var(--duration-normal,240ms) var(--easing-standard,ease)}
+.ht-more[hidden]{display:none}
+@keyframes ht-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.ht-dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.ht-dl div{min-width:0}
+.ht-dl dt{font-size:11px;color:var(--ink-soft)}
+.ht-dl dd{margin:1px 0 0;font-size:12.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.ht-vs{display:inline-block;margin-top:2px;padding:0 6px;border-radius:5px;font-size:10.5px;font-weight:700;background:var(--ok-bg);color:var(--ok)}
+.ht-vs.soon{background:var(--warn-bg);color:var(--warn)}
+.ht-vs.urgent,.ht-vs.today,.ht-vs.expired{background:var(--bad-bg);color:var(--bad)}
+.ht-vs.na{background:var(--na-bg);color:var(--na)}
+.ht-warn{display:flex;align-items:center;gap:6px;margin-bottom:9px;padding:6px 9px;border-radius:9px;background:var(--bad-bg);color:var(--bad);font-size:12px;font-weight:600}
+.ht-warn svg{flex:none}
+.ht-notes{margin-top:9px;font-size:12.5px}
+.ht-notes span{font-size:11px;color:var(--ink-soft)}
+.ht-notes p{margin:2px 0 0;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+.ht-none{margin:0;font-size:12px;color:var(--ink-soft)}
+
+/* ── الفارغ والتذييل ── */
+.ht-empty{display:flex;align-items:center;gap:12px;padding:16px;border:1px dashed var(--hair);border-radius:14px;background:var(--paper-2);color:var(--ink-soft)}
+.ht-empty svg{flex:none;color:var(--brass);transform:scaleX(-1)}
+.ht-empty b{display:block;color:var(--ink);font-size:14px}
+.ht-empty span{font-size:12.5px}
+.ht-foot{display:flex;justify-content:flex-end;margin-top:12px}
+.ht-open{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border-radius:12px;
+  background:var(--slate);color:#fff;border:1px solid var(--slate);text-decoration:none;font-weight:600;font-size:14px;
+  box-shadow:0 8px 18px -10px rgba(22,40,59,.7)}
+.ht-open>svg:first-child{transform:scaleX(-1)}
+.ht-open-n{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.16)}
+.ht-open:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+@media(hover:hover){.ht-open:hover{background:var(--slate-2)}}
+@media(max-width:639px){.ht-foot{justify-content:stretch}.ht-open{flex:1 1 100%}}
+
+/* ── حركة الانتقال إلى صفحة الرحلات ──
+   طبقة ثابتة بتسلسل واحد مدّته 2200ms (يطابق NAV_MS في home-travel.js):
+     0–350      الضبابية تظهر تدريجيًا (backdrop-filter، بلا إعادة تخطيط)
+     350–1200   الطائرة تدخل وتعبر الشاشة من اليمين إلى اليسار، وخلفها أثر خفيف
+     1200–1900  «متابعة الرحلات» تظهر في المنتصف بتلاشٍ ناعم
+     1900–2200  النصّ يتلاشى والغلالة تكتمل بلون الصفحة، ثم الانتقال
+   كل مرحلة ease-in-out، والحركة على transform و opacity وحدهما. الغلالة
+   الأخيرة بلون خلفية الصفحة التالية، فلا يعود المشهد حادًّا قبل الانتقال
+   ولا ومضة بين الصفحتين. */
+.ht-fly{--ht-io:cubic-bezier(.65,0,.35,1);
+  position:fixed;inset:0;z-index:400;display:grid;place-items:center;pointer-events:all;overflow:hidden;
+  background:rgba(245,242,236,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px)}
+.ht-fly.go{animation:ht-veil 2200ms linear forwards}
+@keyframes ht-veil{
+  0%{background:rgba(245,242,236,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);animation-timing-function:var(--ht-io)}
+  15.9%{background:rgba(245,242,236,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  86.4%{background:rgba(245,242,236,.56);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation-timing-function:var(--ht-io)}
+  100%{background:rgba(245,242,236,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+}
+.ht-fly-plane{position:absolute;top:calc(50% - 23px);inset-inline-start:0;color:var(--slate);line-height:0;
+  transform:translate3d(30vw,18px,0) rotate(-4deg);opacity:0;will-change:transform,opacity}
+.ht-fly-plane svg{transform:scaleX(-1);filter:drop-shadow(0 10px 16px rgba(22,40,59,.25))}
+.ht-fly.go .ht-fly-plane{animation:ht-fly 850ms var(--ht-io) 350ms forwards}
+@keyframes ht-fly{
+  0%{transform:translate3d(30vw,18px,0) rotate(-4deg);opacity:0}
+  18%{opacity:1}
+  82%{opacity:1}
+  100%{transform:translate3d(-112vw,-30px,0) rotate(-10deg);opacity:0}
+}
+.ht-fly-trail{position:absolute;top:calc(50% + 6px);inset-inline:0;height:2px;
+  background:linear-gradient(to left,transparent,rgba(169,133,68,.5) 45%,transparent);
+  transform:scaleX(0);transform-origin:right;opacity:0;will-change:transform,opacity}
+.ht-fly.go .ht-fly-trail{animation:ht-trail 850ms var(--ht-io) 350ms forwards}
+@keyframes ht-trail{0%{transform:scaleX(0);opacity:0}35%{opacity:.9}100%{transform:scaleX(1);opacity:0}}
+.ht-fly-t{font-family:var(--serif);font-weight:700;font-size:26px;color:var(--slate);letter-spacing:-.01em;
+  opacity:0;transform:translateY(8px);will-change:transform,opacity}
+@media(min-width:768px){.ht-fly-t{font-size:32px}}
+.ht-fly.go .ht-fly-t{animation:ht-title 1000ms linear 1200ms forwards}
+@keyframes ht-title{
+  0%{opacity:0;transform:translateY(8px);animation-timing-function:var(--ht-io)}
+  70%{opacity:1;transform:none;animation-timing-function:var(--ht-io)}
+  100%{opacity:0;transform:translateY(-4px)}
+}
+/* تقليل الحركة: لا طيران ولا انزلاق ولا ضبابية متحرّكة — غلالة ثابتة
+   والعبارة تظهر وتختفي بتلاشٍ قصير، ثم الانتقال (NAV_MS_REDUCED). */
+.ht-fly.reduced .ht-fly-plane,.ht-fly.reduced .ht-fly-trail{display:none}
+.ht-fly.reduced.go{animation:none;background:rgba(245,242,236,.92)}
+.ht-fly.reduced.go .ht-fly-t{animation:ht-fade 400ms ease-in-out forwards;transform:none}
+@keyframes ht-fade{0%{opacity:0}40%{opacity:1}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .ht-more{animation:none}
+  .ht-toggle svg,.ht-card{transition:none}
+  .ht-fly-plane,.ht-fly-trail{display:none}
+}
