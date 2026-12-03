@@ -133,7 +133,7 @@ export function deriveTemplate(id, st, ctx) {
     out.dupKey = st.violationNumber.trim();
     out.dupLabel = 'رقم المخالفة';
     out.details = [
-      ['الفرع', b ? `${b.name} — ${b.district}، ${b.city}` : '—'],
+      ['الفرع', b ? `${b.name}، ${b.city}` : '—'],
       ['الجهة', b ? b.municipality : '—'],
       ['رقم المخالفة', st.violationNumber || '—', { mono: true }],
       ['بند المخالفة', item || '—'],
@@ -532,7 +532,7 @@ export function TemplateForm({ id, st, set, ctx, derived, showErrors }) {
               value={st.branchId}
               invalid={!!err('branchId')}
               onChange={(val) => set({ branchId: val })}
-              options={ctx.branches.map((b) => ({ value: b.id, label: b.name, desc: `${b.district}، ${b.city}`, icon: 'store' }))}
+              options={ctx.branches.map((b) => ({ value: b.id, label: b.name, desc: b.city, icon: 'store' }))}
             />
           </Field>
         </Section>

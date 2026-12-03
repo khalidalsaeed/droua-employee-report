@@ -43,11 +43,11 @@ export const EMPLOYEES = [
   { id: 'e17', number: 'EMP-1001', name: 'عبدالله فهد القحطاني', nationality: 'السعودية', isSaudi: true, department: 'الإدارة العليا', title: 'الرئيس التنفيذي', iqama: null, workPermitExpiry: null },
   { id: 'e18', number: 'EMP-1002', name: 'سلمان العتيبي', nationality: 'السعودية', isSaudi: true, department: 'التشغيل', title: 'مدير قسم التشغيل', iqama: null, workPermitExpiry: null },
   { id: 'e19', number: 'EMP-1003', name: 'نورة الدوسري', nationality: 'السعودية', isSaudi: true, department: 'المالية', title: 'مديرة الحسابات', iqama: null, workPermitExpiry: null },
-  { id: 'e20', number: 'EMP-1007', name: 'فيصل الشهري', nationality: 'السعودية', isSaudi: true, department: 'المبيعات', title: 'مدير فرع الملقا', iqama: null, workPermitExpiry: null },
+  { id: 'e20', number: 'EMP-1007', name: 'فيصل الشهري', nationality: 'السعودية', isSaudi: true, department: 'المبيعات', title: 'مدير فرع حي الملقا', iqama: null, workPermitExpiry: null },
   { id: 'e21', number: 'EMP-1009', name: 'ريم الغامدي', nationality: 'السعودية', isSaudi: true, department: 'الموارد البشرية', title: 'أخصائية موارد بشرية', iqama: null, workPermitExpiry: null },
   { id: 'e22', number: 'EMP-1013', name: 'تركي المطيري', nationality: 'السعودية', isSaudi: true, department: 'التشغيل', title: 'منسق أسطول', iqama: null, workPermitExpiry: null },
-  { id: 'e23', number: 'EMP-1020', name: 'هيا الزهراني', nationality: 'السعودية', isSaudi: true, department: 'المبيعات', title: 'مديرة فرع الياسمين', iqama: null, workPermitExpiry: null },
-  { id: 'e24', number: 'EMP-1025', name: 'ماجد الحربي', nationality: 'السعودية', isSaudi: true, department: 'المبيعات', title: 'مدير فرع السلامة', iqama: null, workPermitExpiry: null },
+  { id: 'e23', number: 'EMP-1020', name: 'هيا الزهراني', nationality: 'السعودية', isSaudi: true, department: 'المبيعات', title: 'مديرة فرع حي الملك فهد', iqama: null, workPermitExpiry: null },
+  { id: 'e24', number: 'EMP-1025', name: 'ماجد الحربي', nationality: 'السعودية', isSaudi: true, department: 'المبيعات', title: 'مدير فرع حي اليرموك', iqama: null, workPermitExpiry: null },
   { id: 'e25', number: 'EMP-1033', name: 'بندر السبيعي', nationality: 'السعودية', isSaudi: true, department: 'المستودعات', title: 'مشرف مستودع', iqama: null, workPermitExpiry: null },
 ];
 
@@ -64,9 +64,9 @@ export const VEHICLES = [
 
 // الفروع تُستدعى من بيانات المنصة — ليست مكتوبة داخل الواجهة.
 export const BRANCHES = [
-  { id: 'b1', name: 'فرع الملقا', city: 'الرياض', district: 'حي الملقا', municipality: 'أمانة منطقة الرياض', licence: '41029384756' },
-  { id: 'b2', name: 'فرع الياسمين', city: 'الرياض', district: 'حي الياسمين', municipality: 'أمانة منطقة الرياض', licence: '41029388120' },
-  { id: 'b3', name: 'فرع السلامة', city: 'جدة', district: 'حي السلامة', municipality: 'أمانة محافظة جدة', licence: '42011907634' },
+  { id: 'b1', name: 'فرع حي الملقا', city: 'الرياض', district: 'حي الملقا', municipality: 'أمانة منطقة الرياض', licence: '41029384756' },
+  { id: 'b2', name: 'فرع حي الملك فهد', city: 'الرياض', district: 'حي الملك فهد', municipality: 'أمانة منطقة الرياض', licence: '41029388120' },
+  { id: 'b3', name: 'فرع حي اليرموك', city: 'الرياض', district: 'حي اليرموك', municipality: 'أمانة منطقة الرياض', licence: '41029391547' },
 ];
 
 // إعدادات المنشأة (تأتي من صفحة إعدادات المنشأة في المنصة).
@@ -146,7 +146,7 @@ export const APPROVAL_JOURNEY = [
 // طلبات صرف سابقة — تُستخدم لكشف التكرار (رقم المخالفة، رقم السداد، شهر التأمينات).
 export const PREVIOUS_REQUESTS = [
   { id: 'REQ-2026-0117', date: '2026-11-04', requester: 'تركي المطيري', template: 'traffic', title: 'سداد مخالفة مرورية – تويوتا هايس – لوحة 4966', amount: 300, status: 'تم التسديد', keys: { violationNumber: '9104452871' } },
-  { id: 'REQ-2026-0122', date: '2026-11-12', requester: 'فيصل الشهري', template: 'municipal', title: 'سداد مخالفة بلدية – فرع الملقا', amount: 1000, status: 'بانتظار تعميد مدير الحسابات', keys: { violationNumber: 'BL-55102' } },
+  { id: 'REQ-2026-0122', date: '2026-11-12', requester: 'فيصل الشهري', template: 'municipal', title: 'سداد مخالفة بلدية – فرع حي الملقا', amount: 1000, status: 'بانتظار تعميد مدير الحسابات', keys: { violationNumber: 'BL-55102' } },
   { id: 'REQ-2026-0129', date: '2026-11-20', requester: 'ريم الغامدي', template: 'workPermits', title: 'سداد رخص العمل لعدد 6 موظفين', amount: 4800, status: 'تم إكمال العملية', keys: { paymentNumber: '7700192834' } },
   { id: 'REQ-2026-0133', date: '2026-11-28', requester: 'ريم الغامدي', template: 'gosi', title: 'سداد فاتورة التأمينات الاجتماعية – أكتوبر 2026', amount: 31840, status: 'تم التسديد', keys: { gosiPeriod: '2026-10', establishment: '603 482 117' } },
 ];
