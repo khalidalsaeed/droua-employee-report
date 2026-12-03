@@ -17,7 +17,7 @@ import { Tour, markTourSeen, tourSeen } from './tour.jsx';
 const blankBase = () => ({
   beneficiary: '', beneficiaryAuto: false, paymentMethod: '', methodAuto: false,
   amount: '', reason: '', reasonOverride: null, invoice: [], attachments: [], custodyCard: '',
-  description: '', priority: 'normal', dueDate: '', budgetLine: '',
+  description: '', priority: 'normal', dueDate: '',
 });
 const blankForm = () => ({ kind: null, template: 'none', tpl: initialTemplates(), base: blankBase(), extraOpen: false });
 const DRAFT_KEY = 'droua-payment-templates-draft-v1';
@@ -90,11 +90,9 @@ function App() {
       if (cfg) {
         if (!base.beneficiary || base.beneficiaryAuto) { base.beneficiary = cfg.beneficiary || ''; base.beneficiaryAuto = !!cfg.beneficiary; }
         if (!base.paymentMethod || base.methodAuto) { base.paymentMethod = cfg.paymentMethod || ''; base.methodAuto = !!cfg.paymentMethod; }
-        base.budgetLine = '';
       } else if (prevCfg) {
         if (base.beneficiaryAuto) { base.beneficiary = ''; base.beneficiaryAuto = false; }
         if (base.methodAuto) { base.paymentMethod = ''; base.methodAuto = false; }
-        base.budgetLine = '';
       }
       // لا تنتقل بيانات قالب إلى آخر: نُعيد ضبط القالب السابق بالكامل
       const tpl = { ...f.tpl };
@@ -115,7 +113,7 @@ function App() {
       if (k === 'custody' && f.template !== 'none') {
         next.tpl = { ...f.tpl, [f.template]: INITIAL[f.template]() };
         next.template = 'none';
-        const b = { ...f.base, reasonOverride: null, budgetLine: '' };
+        const b = { ...f.base, reasonOverride: null };
         if (b.beneficiaryAuto) { b.beneficiary = ''; b.beneficiaryAuto = false; }
         if (b.methodAuto) { b.paymentMethod = ''; b.methodAuto = false; }
         next.base = b;
@@ -146,7 +144,6 @@ function App() {
   };
   const backToDetails = (anchor) => {
     setStep(2);
-    if (anchor === 'f-budget') setForm((f) => ({ ...f, extraOpen: true }));
     setTimeout(() => {
       const el = anchor && document.getElementById(anchor);
       (el || topRef.current)?.scrollIntoView({ behavior: 'smooth', block: anchor ? 'center' : 'start' });
@@ -180,7 +177,7 @@ function App() {
       if (t === 'gosi') { keys.gosiPeriod = st.period; keys.establishment = ctx.establishment?.gosiSubscription; }
       const req = { id: num, date: DATA.TODAY, requester: user.name, template: form.kind === 'payment' ? t : 'custody', title: d.title, amount: d.amount, status: 'بانتظار اعتماد المدير المباشر', keys };
       setSession((s) => [...s, req]);
-      setDone({ req, snapshot: d, time: nowTime(), budget: d.budget, kindLabel: d.kindLabel });
+      setDone({ req, snapshot: d, time: nowTime(), kindLabel: d.kindLabel });
       clearDraft(); setDraftInfo(null);
       setSubmitting(false);
       setStep('done');
@@ -258,16 +255,16 @@ function App() {
       body: <p>اختر المركبة أو الموظف أو المنشأة، فتظهر بياناتها من سجلات المنصة للقراءة فقط، حسب صلاحياتك.</p> },
     { target: '#f-title', title: 'العنوان يُكتب عنك', prepare: demoTraffic,
       body: <p>يتكوّن من بيانات القالب ويتحدّث مع كل تغيير.</p> },
-    { target: '#f-amount', title: 'المبلغ مرة واحدة', prepare: demoTraffic,
-      body: <p>مبلغ طلب الدفع مرتبط بقيمة المخالفة أو الفاتورة داخل القالب، فلا تُدخله مرتين.</p> },
+    { target: '#tpl-traffic-amt', title: 'قيمة المخالفة يُدخلها الموظف', prepare: demoTraffic,
+      body: <p>يكتب الموظف قيمة المخالفة يدويًا كما وردت في الإشعار. هذه هي القيمة الوحيدة التي يُدخلها للمبلغ.</p> },
+    { target: '#f-amount', title: 'وتنتقل إلى مبلغ الطلب', prepare: demoTraffic,
+      body: <p>مبلغ طلب الدفع يأخذ القيمة التي أدخلها الموظف في القالب، فلا يكتبها مرتين.</p> },
     { target: '#f-reason', title: 'سبب الصرف جاهز', prepare: demoTraffic,
       body: <p>يُصاغ تلقائيًا من بيانات القالب. يمكنك تعديله، ثم استعادة النص التلقائي بنقرة.</p> },
     { target: '#f-payee', title: 'المستفيد وطريقة الدفع', prepare: demoTraffic,
       body: <p>يُعبّآن فقط إذا كان للقالب إعداد معتمد، ويظهر بجانبهما وسم «من إعداد القالب». إن لم يوجد إعداد تكملهما أنت.</p> },
     { target: '.side .route', title: 'مسار الاعتماد نفسه', prepare: demoTraffic,
-      body: <p>القوالب لا تُنشئ مسار اعتماد جديدًا. الرحلة هي رحلة طلب الصرف الحالية، وخطوة الرئيس التنفيذي تتفعّل حسب المبلغ كما هي اليوم.</p> },
-    { target: '.side .budget', title: 'الميزانية كما هي', prepare: demoTraffic,
-      body: <p>يُحجز المبلغ من بند ميزانية القسم عند التقديم، وترى أثره هنا قبل الإرسال.</p> },
+      body: <p>القوالب لا تُنشئ مسار اعتماد جديدًا. الرحلة هي رحلة طلب الصرف الحالية كما هي.</p> },
     { target: '.form-card .fc-foot', title: 'حماية قبل الإرسال', prepare: demoTraffic,
       body: <ul className="tour-list plain">
         <li>لا تنتقل للمراجعة قبل اكتمال الحقول المطلوبة.</li>
@@ -416,7 +413,7 @@ function App() {
 }
 
 // ———————————————————————————————————————————————————————————
-// اشتقاق الطلب كاملًا (العنوان، المبلغ، السبب، التحقق، الميزانية)
+// اشتقاق الطلب كاملًا (العنوان، المبلغ، السبب، التحقق)
 // ———————————————————————————————————————————————————————————
 function derive(form, ctx) {
   const { kind, template, base } = form;
@@ -448,12 +445,6 @@ function derive(form, ctx) {
   const failed = checks.filter((c) => !c.ok);
   const required = checks.filter((c) => c.key !== 'tpl.dupAck');
 
-  const budgetId = base.budgetLine || cfg?.budgetLine || 'general';
-  const line = DATA.BUDGET_LINES.find((b) => b.id === budgetId);
-  const available = line.total - line.reserved - line.spent;
-  const reserve = amount > 0 ? amount : 0;
-  const budget = { line, available, reserve, after: available - reserve, over: reserve > available };
-
   const method = DATA.PAYMENT_METHODS.find((m) => m.id === base.paymentMethod);
   const files = [
     ...(t ? t.files.map((f) => ({ ...f, group: t.filesLabel })) : []),
@@ -464,10 +455,9 @@ function derive(form, ctx) {
   return {
     t, cfg, title, amount, reason, checks, failed, required,
     filled: required.filter((c) => c.ok).length, total: required.length,
-    budget, method, card, files,
+    method, card, files,
     kindLabel: kind === 'payment' ? 'طلب دفع' : kind === 'custody' ? 'شحن عهدة' : '—',
     templateName: hasTpl ? templateById(template).name : 'بدون قالب',
-    ceo: amount >= 5000,
   };
 }
 
@@ -734,7 +724,7 @@ function DetailsForm({ form, d, ctx, showErrors, setBase, setTpl, setForm, reque
           <div className={'extra' + (form.extraOpen ? ' open' : '')}>
             <button type="button" className="extra-toggle" onClick={() => setForm((f) => ({ ...f, extraOpen: !f.extraOpen }))} aria-expanded={form.extraOpen}>
               <Icon name="chevronLeft" size={14} className="extra-caret" />
-              تفاصيل إضافية (اختيارية): الوصف، الأولوية، تاريخ الاستحقاق، بند الميزانية
+              تفاصيل إضافية (اختيارية): الوصف، الأولوية، تاريخ الاستحقاق
             </button>
             {form.extraOpen && (
               <div className="extra-body">
@@ -745,9 +735,6 @@ function DetailsForm({ form, d, ctx, showErrors, setBase, setTpl, setForm, reque
                   </Field>
                   <Field label="تاريخ الاستحقاق" htmlFor="f-due"><input id="f-due" type="date" className="input" value={base.dueDate} min={ctx.today} onChange={(e) => setBase({ dueDate: e.target.value })} /></Field>
                 </div>
-                <Field label="بند الميزانية" htmlFor="f-budget" hint={d.cfg ? 'محدد افتراضيًا من إعداد القالب، ويمكن تغييره.' : 'يُحجز المبلغ من هذا البند عند التقديم.'}>
-                  <Select id="f-budget" value={base.budgetLine || d.budget.line.id} onChange={(v) => setBase({ budgetLine: v })} options={DATA.BUDGET_LINES.map((b) => ({ value: b.id, label: `${b.name} — المتاح ${fmtMoney(b.total - b.reserved - b.spent)}` }))} />
-                </Field>
               </div>
             )}
           </div>
@@ -817,51 +804,27 @@ function TemplatePicker({ value, onChange }) {
 }
 
 // ———————————————————————————————————————————————————————————
-// اللوحة الجانبية: أين سيذهب طلبك؟ + الميزانية
+// اللوحة الجانبية: أين سيذهب طلبك؟
 // ———————————————————————————————————————————————————————————
 function SidePanel({ d, form }) {
-  const b = d.budget;
-  const usedPct = Math.min(100, ((b.line.spent + b.line.reserved) / b.line.total) * 100);
-  const thisPct = Math.min(100 - usedPct, (b.reserve / b.line.total) * 100);
   return (
     <aside className="side">
       <div className="card route">
         <h3>أين سيذهب طلبك؟</h3>
         <ol className="route-list">
           <li className="you"><span className="rn">أنت</span><div><b>تقدّم الطلب</b><small>•</small></div></li>
-          {DATA.APPROVAL_JOURNEY.map((s) => {
-            const dyn = s.dynamicMin != null;
-            const skip = dyn && d.amount > 0 && !d.ceo;
-            return (
-              <li key={s.n} className={skip ? 'skip' : dyn && d.ceo ? 'hot' : ''}>
-                <span className="rn">{s.n}</span>
-                <div>
-                  <b>{s.title}</b>
-                  <small>{dyn ? (d.amount > 0 ? (d.ceo ? `مطلوب — المبلغ ${fmtMoney(s.dynamicMin)} أو أكثر` : `يُتخطّى — المبلغ أقل من ${fmtMoney(s.dynamicMin)}`) : s.sub) : s.sub}</small>
-                </div>
-              </li>
-            );
-          })}
+          {DATA.APPROVAL_JOURNEY.map((s) => (
+            <li key={s.n}>
+              <span className="rn">{s.n}</span>
+              <div><b>{s.title}</b><small>{s.sub}</small></div>
+            </li>
+          ))}
           <li className="dest"><span className="rn"><Icon name="landmark" size={13} /></span><div><b>المالية</b><small>الإدارة المستلمة للتنفيذ</small></div></li>
         </ol>
         <p className="route-note">هذا الطلب يحتاج اعتماد قبل إرساله للقسم المستلم.{form.template !== 'none' && form.kind === 'payment' ? ' القالب لا يغيّر مسار الاعتماد.' : ''}</p>
         <div className="route-sla"><Icon name="clock" size={14} /> المهلة المعتادة: 5 أيام</div>
       </div>
 
-      <div className="card budget">
-        <h3><Icon name="pie" size={15} /> الأثر على الميزانية</h3>
-        <div className="budget-line">{b.line.name} <span className="muted">· {b.line.year}</span></div>
-        <div className="budget-bar" aria-hidden="true">
-          <span className="used" style={{ width: usedPct + '%' }} />
-          <span className={'this' + (b.over ? ' over' : '')} style={{ width: thisPct + '%' }} />
-        </div>
-        <dl className="budget-kv">
-          <div><dt>المتاح قبل الطلب</dt><dd>{fmtMoney(b.available)}</dd></div>
-          <div><dt>يُحجز عند التقديم</dt><dd className="acc">{b.reserve ? fmtMoney(b.reserve) : '—'}</dd></div>
-          <div><dt>المتاح بعد الحجز</dt><dd className={b.after < 0 ? 'bad' : ''}>{fmtMoney(b.after)}</dd></div>
-        </dl>
-        {b.over && <div className="mini-note bad"><Icon name="alert" size={13} /> المبلغ يتجاوز المتاح في البند، فيمرّ الطلب بمراحل الاستثناء.</div>}
-      </div>
 
       <div className="card side-desc">
         طلب دفع لمستفيد بتحويل بنكي، أو شحن بطاقة عهدتك. يُحجز المبلغ من بند ميزانية قسمك عند التقديم، ويُحسب صرفًا فعليًا عند التحويل أو الشحن، ويعود متاحًا إن رُفض الطلب أو أُلغي. بلا بند أو فوق المتاح يمر بمراحل الاستثناء.
@@ -870,7 +833,6 @@ function SidePanel({ d, form }) {
       <div className="card side-next">
         <h4>ما سيحدث عند الإرسال</h4>
         <ul>
-          <li>يُحجز المبلغ من بند ميزانية قسمك.</li>
           <li>يصل الطلب إلى مديرك المباشر للاعتماد.</li>
           <li>تصلك الإشعارات عند كل مرحلة، ويُسجَّل كل إجراء في سجل العمليات.</li>
           {form.kind === 'payment' && form.template !== 'none' && <li>تحديد متحمّل التكلفة تصنيف مالي فقط، ولا ينفّذ خصمًا تلقائيًا.</li>}
@@ -994,25 +956,21 @@ function Review({ form, d, ctx, onEdit, onSubmit, onDraft, submitting }) {
           ) : <div className="muted small">لا توجد مرفقات.</div>}
         </RSection>
 
-        <RSection title="البيانات المالية" icon="pie" onEdit={() => onEdit('f-budget')}>
-          <div className="kv">
-            <div><span>بند الميزانية</span><b>{d.budget.line.name}</b></div>
-            <div><span>مركز التكلفة</span><b>{ctx.user.department}</b></div>
-            <div><span>المتاح قبل الطلب</span><b>{fmtMoney(d.budget.available)}</b></div>
-            <div><span>يُحجز عند التقديم</span><b className="acc">{fmtMoney(d.budget.reserve)}</b></div>
-            <div><span>المتاح بعد الحجز</span><b className={d.budget.after < 0 ? 'bad' : ''}>{fmtMoney(d.budget.after)}</b></div>
-            {hasTpl && <div><span>التصنيف المالي</span><b>{d.t.classification}</b></div>}
-          </div>
-          {d.budget.over && <div className="mini-note bad"><Icon name="alert" size={13} /> فوق المتاح — سيمرّ بمراحل الاستثناء.</div>}
-        </RSection>
+        {hasTpl && (
+          <RSection title="البيانات المالية" icon="pie">
+            <div className="kv">
+              <div><span>التصنيف المالي</span><b>{d.t.classification}</b></div>
+              <div><span>إجمالي المبلغ</span><b>{fmtMoney(d.amount)}</b></div>
+            </div>
+          </RSection>
+        )}
 
         <RSection title="رحلة الاعتمادات" icon="route">
           <ol className="journey">
             <li className="j-you">أنت</li>
-            {DATA.APPROVAL_JOURNEY.filter((s) => !(s.dynamicMin != null && !d.ceo)).map((s) => <li key={s.n}>{s.title}</li>)}
+            {DATA.APPROVAL_JOURNEY.map((s) => <li key={s.n}>{s.title}</li>)}
             <li className="j-dest">المالية</li>
           </ol>
-          {!d.ceo && <div className="muted small">«اعتماد الرئيس التنفيذي» يُتخطّى لأن المبلغ أقل من {fmtMoney(5000)}.</div>}
         </RSection>
       </div>
 
@@ -1033,10 +991,9 @@ function Review({ form, d, ctx, onEdit, onSubmit, onDraft, submitting }) {
 // بعد الإرسال
 // ———————————————————————————————————————————————————————————
 function Done({ done, onNew }) {
-  const { req, snapshot: d, time, budget } = done;
+  const { req, snapshot: d, time } = done;
   const log = [
     { t: time, text: 'أُنشئ الطلب وأُرسل', who: req.requester },
-    { t: time, text: `حُجز ${fmtMoney(budget.reserve)} من بند «${budget.line.name}»`, who: 'النظام' },
     { t: time, text: 'أُحيل إلى: اعتماد المدير المباشر', who: 'النظام' },
   ];
   return (
@@ -1052,7 +1009,7 @@ function Done({ done, onNew }) {
         <div className="done-box">
           <div className="muted small">الحالة الآن</div>
           <b>بانتظار اعتماد المدير المباشر</b>
-          <div className="muted small">الخطوة 1 من {d.ceo ? 12 : 11}</div>
+          <div className="muted small">الخطوة 1 من {DATA.APPROVAL_JOURNEY.length}</div>
         </div>
         <div className="done-box">
           <div className="muted small">قالب المدفوعات</div>
@@ -1060,9 +1017,9 @@ function Done({ done, onNew }) {
           <div className="muted small">{d.kindLabel}</div>
         </div>
         <div className="done-box">
-          <div className="muted small">المحجوز من الميزانية</div>
-          <b>{fmtMoney(budget.reserve)}</b>
-          <div className="muted small">{budget.line.name}</div>
+          <div className="muted small">مبلغ الطلب</div>
+          <b>{fmtMoney(req.amount)}</b>
+          <div className="muted small">{d.method?.label || d.card?.label || ''}</div>
         </div>
       </div>
       <div className="log">

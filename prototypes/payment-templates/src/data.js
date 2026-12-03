@@ -1,6 +1,6 @@
 // بيانات تجريبية (Mock) — منفصلة تمامًا عن مكوّنات الواجهة.
 // لاحقًا يُستبدل كل تصدير هنا باستدعاء لمصدر البيانات الحقيقي في المنصة
-// (الموظفون، المركبات، الفروع، إعدادات المنشأة، الطلبات السابقة، الميزانيات).
+// (الموظفون، المركبات، الفروع، إعدادات المنشأة، الطلبات السابقة).
 // لا توجد هنا أي بيانات حقيقية.
 
 export const TODAY = '2026-12-03';
@@ -96,14 +96,14 @@ export const MUNICIPAL_VIOLATION_ITEMS = [
   'عدم تجديد شهادة السلامة',
 ];
 
-// الإعدادات المعتمدة لكل قالب: المستفيد وطريقة الدفع وبند الميزانية.
+// الإعدادات المعتمدة لكل قالب: المستفيد وطريقة الدفع.
 // null = لا يوجد إعداد معتمد، فيُترك للمستخدم إكماله (لا نفترض بيانات).
 export const TEMPLATE_CONFIG = {
-  traffic:     { beneficiary: 'وزارة الداخلية — المرور (سداد)', paymentMethod: 'sadad', budgetLine: 'gov' },
-  municipal:   { beneficiary: null, paymentMethod: 'sadad', budgetLine: 'gov' },
-  residency:   { beneficiary: 'المديرية العامة للجوازات (سداد)', paymentMethod: 'sadad', budgetLine: 'hr-fees' },
-  workPermits: { beneficiary: 'وزارة الموارد البشرية — منصة قوى', paymentMethod: null, budgetLine: 'hr-fees' },
-  gosi:        { beneficiary: 'المؤسسة العامة للتأمينات الاجتماعية', paymentMethod: 'sadad', budgetLine: 'gosi' },
+  traffic:     { beneficiary: 'وزارة الداخلية — المرور (سداد)', paymentMethod: 'sadad' },
+  municipal:   { beneficiary: null, paymentMethod: 'sadad' },
+  residency:   { beneficiary: 'المديرية العامة للجوازات (سداد)', paymentMethod: 'sadad' },
+  workPermits: { beneficiary: 'وزارة الموارد البشرية — منصة قوى', paymentMethod: null },
+  gosi:        { beneficiary: 'المؤسسة العامة للتأمينات الاجتماعية', paymentMethod: 'sadad' },
 };
 
 export const PAYMENT_METHODS = [
@@ -111,14 +111,6 @@ export const PAYMENT_METHODS = [
   { id: 'sadad', label: 'سداد (رقم فاتورة)' },
   { id: 'card', label: 'بطاقة ساي فاي' },
   { id: 'topup', label: 'تغذية حساب' },
-];
-
-// بنود ميزانية قسم مقدّم الطلب (نظام الميزانيات الحالي — للعرض فقط).
-export const BUDGET_LINES = [
-  { id: 'gov', name: 'رسوم ومخالفات حكومية', year: 2026, total: 60000, reserved: 8650, spent: 41200 },
-  { id: 'hr-fees', name: 'رسوم الإقامات ورخص العمل', year: 2026, total: 240000, reserved: 12400, spent: 196300 },
-  { id: 'gosi', name: 'اشتراكات التأمينات الاجتماعية', year: 2026, total: 420000, reserved: 0, spent: 349800 },
-  { id: 'general', name: 'مصروفات تشغيلية عامة', year: 2026, total: 90000, reserved: 5300, spent: 61750 },
 ];
 
 // بطاقات العهدة النشطة للمستخدم (لمسار «شحن عهدة» الحالي).
@@ -132,7 +124,7 @@ export const APPROVAL_JOURNEY = [
   { n: 1, title: 'اعتماد المدير المباشر', sub: 'المدير المباشر لمقدّم الطلب' },
   { n: 2, title: 'رفع طلب الدفع', sub: 'مستخدم محدد' },
   { n: 3, title: 'تعميد مدير الحسابات', sub: 'مستخدم محدد' },
-  { n: 4, title: 'اعتماد الرئيس التنفيذي', sub: 'قاعدة ديناميكية', dynamicMin: 5000 },
+  { n: 4, title: 'اعتماد الرئيس التنفيذي', sub: 'قاعدة ديناميكية' },
   { n: 5, title: 'تم التسديد', sub: 'مستخدم محدد' },
   { n: 6, title: 'تم التسديد', sub: 'مستخدم محدد' },
   { n: 7, title: 'تم التحويل عبر ساي فاي', sub: 'مستخدم محدد' },
