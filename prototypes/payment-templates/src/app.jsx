@@ -9,6 +9,7 @@ import {
   TEMPLATES, TemplateForm, deriveTemplate, initialTemplates, INITIAL, isDirty, templateById,
 } from './templates.jsx';
 import { fmtDate, fmtMoney, fmtSize, matches, parseAmount } from './utils.js';
+import { Tour, markTourSeen, tourSeen } from './tour.jsx';
 
 // ———————————————————————————————————————————————————————————
 // الحالة الابتدائية
@@ -41,6 +42,8 @@ function App() {
   const [draftInfo, setDraftInfo] = useState(() => readDraft());
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(null);
+  const [tour, setTour] = useState(null); // رقم خطوة الجولة أو null
+  const tourSnap = useRef(null);
   const topRef = useRef(null);
 
   const user = DATA.USERS.find((u) => u.id === userId);
@@ -193,9 +196,92 @@ function App() {
 
   const modalClose = () => setModal(null);
 
+  // ——— الجولة التعريفية ———
+  const startTour = () => {
+    tourSnap.current = { form, step: step === 'done' ? 1 : step };
+    setModal(null); setNavOpen(false); setShowErrors(false);
+    setTour(0);
+  };
+  const endTour = (finished) => {
+    markTourSeen();
+    const snap = tourSnap.current;
+    setTour(null);
+    if (finished && (!snap || !snap.form.kind)) {
+      setForm({ ...blankForm(), kind: 'payment' });
+      setStep(2);
+    } else if (snap) {
+      setForm(snap.form);
+      setStep(snap.step);
+    }
+    setShowErrors(false);
+    scrollTop();
+  };
+  useEffect(() => {
+    if (tourSeen()) return undefined;
+    const t = setTimeout(startTour, 700);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const demoTraffic = () => {
+    setStep(2);
+    applyKind('payment');
+    applyTemplate('traffic');
+    setForm((f) => ({
+      ...f,
+      tpl: { ...f.tpl, traffic: { ...INITIAL.traffic(), vehicleId: 'v1', violationNumber: '9104450001', amount: '500', item: 'تجاوز السرعة المحددة', bearer: 'company' } },
+    }));
+  };
+  const tourSteps = [
+    {
+      target: null, badge: 'جديد في طلب الصرف', title: 'قوالب المدفوعات',
+      prepare: () => setStep(1),
+      body: <>
+        <p>قوالب جاهزة تعبّئ طلب الدفع عنك بدل كتابته من الصفر:</p>
+        <ul className="tour-list">
+          {TEMPLATES.map((t) => <li key={t.id}><Icon name={t.icon} size={14} /> {t.name}</li>)}
+        </ul>
+        <p className="muted">جولة قصيرة تعرض أين تجدها وكيف تعمل.</p>
+      </>,
+    },
+    { target: '.type.featured', title: 'ابدأ من طلب الصرف المعتاد', prepare: () => setStep(1),
+      body: <p>القوالب داخل «طلب صرف (دفع أو عهدة)» في تبويب المالية. ليست نوع طلب جديدًا.</p> },
+    { target: '#f-kind', title: 'تظهر مع «طلب دفع» فقط', prepare: () => { setStep(2); applyKind('payment'); applyTemplate('none'); },
+      body: <p>اختر «طلب دفع» ليظهر قسم القوالب. لا يظهر مع «شحن عهدة».</p> },
+    { target: '.tpl-pick', title: 'اختر قالبًا، أو لا تختر', prepare: () => { setStep(2); applyKind('payment'); applyTemplate('none'); },
+      body: <p>القوالب اختيارية. «بدون قالب» يبقي نموذج طلب الدفع المعتاد كما هو، والقالب المحدد يتميّز باللون البرتقالي.</p> },
+    { target: '.tpl-panel', title: 'حقول القالب فقط', prepare: demoTraffic,
+      body: <>
+        <p>عند اختيار قالب تظهر حقوله في الصفحة نفسها، والحقول الشرطية لا تظهر إلا عند الحاجة. مثلًا قائمة الموظفين لا تظهر إلا إذا اخترت أن موظفًا يتحمّل المخالفة.</p>
+        <p className="muted">عبّأنا هنا مخالفة مرورية توضيحية.</p>
+      </> },
+    { target: '.tpl-panel .autofill', title: 'بيانات تُستدعى من المنصة', prepare: demoTraffic,
+      body: <p>اختر المركبة أو الموظف أو المنشأة، فتظهر بياناتها من سجلات المنصة للقراءة فقط، حسب صلاحياتك.</p> },
+    { target: '#f-title', title: 'العنوان يُكتب عنك', prepare: demoTraffic,
+      body: <p>يتكوّن من بيانات القالب ويتحدّث مع كل تغيير.</p> },
+    { target: '#f-amount', title: 'المبلغ مرة واحدة', prepare: demoTraffic,
+      body: <p>مبلغ طلب الدفع مرتبط بقيمة المخالفة أو الفاتورة داخل القالب، فلا تُدخله مرتين.</p> },
+    { target: '#f-reason', title: 'سبب الصرف جاهز', prepare: demoTraffic,
+      body: <p>يُصاغ تلقائيًا من بيانات القالب. يمكنك تعديله، ثم استعادة النص التلقائي بنقرة.</p> },
+    { target: '#f-payee', title: 'المستفيد وطريقة الدفع', prepare: demoTraffic,
+      body: <p>يُعبّآن فقط إذا كان للقالب إعداد معتمد، ويظهر بجانبهما وسم «من إعداد القالب». إن لم يوجد إعداد تكملهما أنت.</p> },
+    { target: '.side .route', title: 'مسار الاعتماد نفسه', prepare: demoTraffic,
+      body: <p>القوالب لا تُنشئ مسار اعتماد جديدًا. الرحلة هي رحلة طلب الصرف الحالية، وخطوة الرئيس التنفيذي تتفعّل حسب المبلغ كما هي اليوم.</p> },
+    { target: '.side .budget', title: 'الميزانية كما هي', prepare: demoTraffic,
+      body: <p>يُحجز المبلغ من بند ميزانية القسم عند التقديم، وترى أثره هنا قبل الإرسال.</p> },
+    { target: '.form-card .fc-foot', title: 'حماية قبل الإرسال', prepare: demoTraffic,
+      body: <ul className="tour-list plain">
+        <li>لا تنتقل للمراجعة قبل اكتمال الحقول المطلوبة.</li>
+        <li>تنبيه إذا سبق تقديم نفس رقم المخالفة أو رقم السداد أو شهر الفاتورة.</li>
+        <li>تأكيد قبل تغيير قالب فيه بيانات.</li>
+        <li>«حفظ كمسودة» و«متابعة للمراجعة» كما هما.</li>
+      </ul> },
+    { target: null, title: 'جاهز للتجربة', finishLabel: 'ابدأ التجربة',
+      body: <p>أزلنا البيانات التوضيحية. يمكنك إعادة الجولة في أي وقت من زر «جولة تعريفية».</p> },
+  ];
+
   return (
     <div className="app">
-      <TopBar user={user} theme={theme} onTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} onMenu={() => setNavOpen((o) => !o)} />
+      <TopBar onTour={startTour} user={user} theme={theme} onTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} onMenu={() => setNavOpen((o) => !o)} />
       <div className="shell">
         <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
         <main className="main" ref={topRef}>
@@ -219,7 +305,7 @@ function App() {
               </div>
             )}
 
-            {step === 1 && <StepType onPick={pickType} />}
+            {step === 1 && <StepType onPick={pickType} onTour={startTour} />}
 
             {(step === 2 || step === 3) && (
               <div className="work">
@@ -230,6 +316,7 @@ function App() {
                       setBase={setBase} setTpl={setTpl} setForm={setForm}
                       requestKind={requestKind} requestTemplate={requestTemplate}
                       onChangeType={() => setModal({ type: 'changeType' })}
+                      onTour={startTour}
                       onReview={goReview} onDraft={saveDraft} onCancel={() => setModal({ type: 'cancel' })}
                     />
                   ) : (
@@ -245,7 +332,7 @@ function App() {
         </main>
       </div>
 
-      <PrototypeBar users={DATA.USERS} userId={userId} onUser={(id) => { setUserId(id); toast('تغيّرت صلاحيات العرض: ' + DATA.USERS.find((u) => u.id === id).role, 'info'); }} onReset={() => { resetAll(); setSession([]); discardDraft(); toast('أُعيد ضبط النموذج', 'info'); }} sessionCount={session.length} />
+      <PrototypeBar users={DATA.USERS} userId={userId} onUser={(id) => { setUserId(id); toast('تغيّرت صلاحيات العرض: ' + DATA.USERS.find((u) => u.id === id).role, 'info'); }} onReset={() => { resetAll(); setSession([]); discardDraft(); toast('أُعيد ضبط النموذج', 'info'); }} sessionCount={session.length} onTour={startTour} />
 
       {/* النوافذ */}
       <Modal
@@ -313,6 +400,8 @@ function App() {
           </div>
         )}
       </Modal>
+
+      {tour != null && <Tour steps={tourSteps} index={tour} onIndex={setTour} onClose={() => endTour(false)} onFinish={() => endTour(true)} />}
 
       <div className="toasts" aria-live="polite">
         {toasts.map((t) => (
@@ -385,7 +474,7 @@ function derive(form, ctx) {
 // ———————————————————————————————————————————————————————————
 // الإطار: الشريط العلوي والقائمة الجانبية
 // ———————————————————————————————————————————————————————————
-function TopBar({ user, theme, onTheme, onMenu }) {
+function TopBar({ user, theme, onTheme, onMenu, onTour }) {
   return (
     <header className="topbar">
       <div className="tb-brand">
@@ -394,6 +483,7 @@ function TopBar({ user, theme, onTheme, onMenu }) {
       </div>
       <div className="tb-tools">
         <button type="button" className="tb-pill ws">مساحة الموارد البشرية <Icon name="chevronDown" size={13} /></button>
+        <button type="button" className="tb-pill tour-pill" onClick={onTour}><Icon name="sparkles" size={14} /> <span className="hide-sm">جولة تعريفية</span></button>
         <button type="button" className="tb-pill hide-sm"><Icon name="help" size={14} /> المساعدة</button>
         <span className="tb-user"><Avatar name={user.name} size={24} /><span className="hide-sm">{user.name}</span></span>
         <button type="button" className="tb-icon hide-sm" aria-label="المساعد"><Icon name="sparkles" size={16} /></button>
@@ -480,12 +570,17 @@ function Stepper({ step, onGo }) {
 // ———————————————————————————————————————————————————————————
 // المرحلة 1: النوع
 // ———————————————————————————————————————————————————————————
-function StepType({ onPick }) {
+function StepType({ onPick, onTour }) {
   const [cat, setCat] = useState('المالية');
   const [q, setQ] = useState('');
   const list = DATA.REQUEST_TYPES.filter((r) => (cat === 'الكل' || r.category === cat) && matches(r.title + ' ' + r.desc, q));
   return (
     <div className="card type-card">
+      <div className="whatsnew">
+        <span className="whatsnew-ic"><Icon name="sparkles" size={15} /></span>
+        <span><b>جديد: قوالب المدفوعات</b> في طلب الصرف — تعبئة تلقائية لمدفوعات المخالفات والإقامات ورخص العمل والتأمينات.</span>
+        <button type="button" className="btn btn-ghost sm" onClick={onTour}>خذ جولة تعريفية</button>
+      </div>
       <div className="type-search">
         <Icon name="search" size={16} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ماذا تحتاج؟ ابحث باسم النوع..." aria-label="بحث في أنواع الطلبات" />
@@ -521,7 +616,7 @@ function StepType({ onPick }) {
 // ———————————————————————————————————————————————————————————
 // المرحلة 2: التفاصيل
 // ———————————————————————————————————————————————————————————
-function DetailsForm({ form, d, ctx, showErrors, setBase, setTpl, setForm, requestKind, requestTemplate, onChangeType, onReview, onDraft, onCancel }) {
+function DetailsForm({ form, d, ctx, showErrors, setBase, setTpl, setForm, requestKind, requestTemplate, onChangeType, onTour, onReview, onDraft, onCancel }) {
   const { kind, template, base } = form;
   const hasTpl = kind === 'payment' && template !== 'none';
   const errMap = Object.fromEntries(d.failed.map((c) => [c.key, c.msg]));
@@ -537,6 +632,7 @@ function DetailsForm({ form, d, ctx, showErrors, setBase, setTpl, setForm, reque
           <h2>طلب صرف (دفع أو عهدة)</h2>
           <span className="muted">الحقول المعلّمة بـ <span className="req">*</span> مطلوبة</span>
         </div>
+        <button type="button" className="icon-btn" onClick={onTour} aria-label="جولة تعريفية" title="جولة تعريفية"><Icon name="help" size={16} /></button>
         <button type="button" className="btn btn-ghost sm" onClick={onChangeType}>تغيير النوع</button>
       </div>
 
@@ -571,7 +667,7 @@ function DetailsForm({ form, d, ctx, showErrors, setBase, setTpl, setForm, reque
         {kind === 'payment' && (
           <>
             {hasTpl && <div className="divider"><span>بيانات طلب الدفع</span></div>}
-            <div className="grid-2">
+            <div className="grid-2" id="f-payee">
               <Field
                 label="المستفيد" required htmlFor="f-ben" error={err('beneficiary')}
                 aside={base.beneficiaryAuto ? <span className="auto-chip"><Icon name="sparkles" size={11} /> من إعداد القالب</span> : null}
@@ -986,7 +1082,7 @@ function Done({ done, onNew }) {
 // ———————————————————————————————————————————————————————————
 // شريط أدوات النموذج التجريبي (ليس جزءًا من المنصة)
 // ———————————————————————————————————————————————————————————
-function PrototypeBar({ users, userId, onUser, onReset, sessionCount }) {
+function PrototypeBar({ users, userId, onUser, onReset, sessionCount, onTour }) {
   const [open, setOpen] = useState(false);
   return (
     <div className={'proto' + (open ? ' open' : '')}>
@@ -1001,6 +1097,7 @@ function PrototypeBar({ users, userId, onUser, onReset, sessionCount }) {
           <div className="muted small">{users.find((u) => u.id === userId).scope.employees === 'all' ? 'يرى جميع الموظفين والمركبات وبيانات المنشأة.' : 'يرى موظفي ومركبات قسم التشغيل فقط، ولا يرى بيانات المنشأة.'}</div>
           <div className="muted small">طلبات أُرسلت في هذه الجلسة: {sessionCount}</div>
           <button type="button" className="btn btn-ghost sm" onClick={onReset}><Icon name="rotate" size={13} /> إعادة ضبط النموذج</button>
+          <button type="button" className="btn btn-ghost sm" onClick={onTour}><Icon name="sparkles" size={13} /> إعادة الجولة التعريفية</button>
         </div>
       )}
     </div>
