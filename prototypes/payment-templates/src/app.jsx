@@ -390,7 +390,7 @@ function TopBar({ user, theme, onTheme, onMenu }) {
     <header className="topbar">
       <div className="tb-brand">
         <button type="button" className="tb-icon menu-btn" onClick={onMenu} aria-label="القائمة"><Icon name="chevronsRight" size={18} /></button>
-        <span className="logo">ذروة الصعـــود</span>
+        <span className="logo">ذروة الصعـود</span>
       </div>
       <div className="tb-tools">
         <button type="button" className="tb-pill ws">مساحة الموارد البشرية <Icon name="chevronDown" size={13} /></button>

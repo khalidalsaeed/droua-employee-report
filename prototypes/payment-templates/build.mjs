@@ -21,7 +21,9 @@ const result = await esbuild.build({
   legalComments: 'none',
 });
 const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
-const css = readFileSync(join(here, 'src/styles.css'), 'utf8');
+// خط الشعار «ذروة الصعود» — نفس خط المنصة (Thmanyah Serif Display) مضمَّنًا كي يعمل الملف بلا خادم.
+const logoFont = readFileSync(join(here, '../../assets/fonts/thmanyah-serif-display-400.woff2')).toString('base64');
+const css = `@font-face{font-family:"Thmanyah Serif Display";font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${logoFont}) format("woff2")}\n` + readFileSync(join(here, 'src/styles.css'), 'utf8');
 
 const html = `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -32,7 +34,7 @@ const html = `<!doctype html>
 <meta name="description" content="نموذج تفاعلي لميزة قوالب المدفوعات ضمن طلب الصرف في منصة ذروة — بيانات تجريبية فقط.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Reem+Kufi:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>${css}</style>
 </head>
 <body>

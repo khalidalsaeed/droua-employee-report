@@ -26,7 +26,7 @@
   --r: 14px;
   --r-sm: 10px;
   --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
-  --font-logo: "Reem Kufi", "IBM Plex Sans Arabic", serif;
+  --font-logo: "Thmanyah Serif Display", "IBM Plex Sans Arabic", serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --topbar-h: 46px;
   --sidebar-w: 212px;
@@ -75,7 +75,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   background: linear-gradient(180deg, #F78A2E, #F37A1F); color: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.06);
 }
 .tb-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.logo { font-family: var(--font-logo); font-weight: 600; font-size: 21px; letter-spacing: .5px; white-space: nowrap; }
+.logo { font-family: var(--font-logo); font-weight: 400; font-size: 23px; letter-spacing: 0; white-space: nowrap; }
 .tb-tools { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tb-icon { width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: #fff; display: grid; place-items: center; }
 .tb-icon:hover { background: rgba(255,255,255,.16); }
