@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الطلبات بين الأقسام — طلب تعديل جداول العمل وأيام الراحة | ذروة الصعود</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   نموذج تفاعلي — «طلب تعديل جداول العمل وأيام الراحة»
+   ضمن ميزة الطلبات بين الأقسام في منصة ذروة الصعود.
+   جميع البيانات والصلاحيات وتحديثات منصة جسر هنا محاكاة تجريبية فقط.
+   ===================================================================== */
+:root{
+  --brand:#F37021; --brand-600:#DD5F12; --brand-700:#B84D0C;
+  --brand-50:#FFF5EE; --brand-100:#FDE4D2; --brand-300:#F8B48A;
+  --bg:#F4F5F7; --surface:#FFFFFF;
+  --line:#E3E6EB; --line-2:#EEF0F3; --line-3:#D3D8DF;
+  --text:#1E2430; --text-2:#4A5363; --muted:#7A8494;
+  --ok:#067647; --ok-bg:#ECFDF3; --ok-line:#ABEFC6;
+  --danger:#B42318; --danger-bg:#FEF3F2; --danger-line:#FECDCA;
+  --warn:#B54708; --warn-bg:#FFFAEB; --warn-line:#FEDF89;
+  --info:#175CD3; --info-bg:#EFF8FF; --info-line:#B2DDFF;
+  --r:8px; --r-lg:10px;
+  --font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  --sb-w:244px; --tb-h:56px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);font-size:14px;line-height:1.65;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+a{color:inherit}
+.ic{flex:none;display:block}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+
+/* ---------- الشريط العلوي ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--tb-h);background:var(--brand);color:#fff;display:flex;align-items:center;gap:14px;padding:0 14px;z-index:60}
+.tb-brand{display:flex;align-items:center;gap:10px;width:calc(var(--sb-w) - 14px);font-weight:700;font-size:16.5px;white-space:nowrap}
+.tb-logo{width:34px;height:34px;border-radius:8px;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:17px}
+.tb-brand small{display:block;font-weight:400;font-size:11px;opacity:.9;margin-top:-4px}
+.tb-menu{display:none}
+.tb-search{flex:1;max-width:440px;position:relative}
+.tb-search input{width:100%;height:36px;border:0;border-radius:6px;padding:0 36px 0 12px;background:#fff;color:var(--text)}
+.tb-search input:focus{outline:2px solid #fff;outline-offset:1px}
+.tb-search .ic{position:absolute;right:10px;top:10px;color:var(--muted)}
+.tb-actions{margin-inline-start:auto;display:flex;align-items:center;gap:4px}
+.tb-iconbtn{width:38px;height:38px;border-radius:6px;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;position:relative}
+.tb-iconbtn:hover,.tb-user:hover{background:rgba(255,255,255,.15)}
+.tb-badge{position:absolute;top:3px;left:3px;min-width:18px;height:18px;border-radius:9px;background:#fff;color:var(--brand-700);font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.tb-user{display:flex;align-items:center;gap:9px;padding:4px 10px 4px 8px;border-radius:6px;cursor:pointer;border:0;background:transparent;color:#fff;text-align:start}
+.tb-user-t b{display:block;font-weight:600;font-size:13px;line-height:1.3}
+.tb-user-t span{display:block;font-size:11.5px;opacity:.92;line-height:1.3}
+.tb-user .avatar{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12px;flex:none;color:#fff}
+.avatar.sm{width:26px;height:26px;font-size:10.5px}
+.avatar.lg{width:40px;height:40px;font-size:14px}
+
+/* القوائم المنبثقة في الشريط العلوي */
+.dropdown{position:absolute;top:calc(var(--tb-h) - 6px);left:12px;width:360px;max-width:calc(100vw - 24px);background:#fff;color:var(--text);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:0 12px 32px rgba(16,24,40,.14);z-index:70;overflow:hidden}
+.dd-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line-2);font-weight:600}
+.dd-list{max-height:380px;overflow:auto;margin:0;padding:0;list-style:none}
+.dd-list li{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-2);cursor:pointer}
+.dd-list li:hover{background:var(--bg)}
+.dd-list li.unread{background:var(--brand-50)}
+.dd-list .n-t{font-size:13px}
+.dd-list .n-d{font-size:11.5px;color:var(--muted)}
+.dd-empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.dd-user{padding:16px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line-2)}
+.dd-user b{display:block}
+.dd-sec{padding:10px 16px 6px;font-size:12px;color:var(--muted);font-weight:600}
+.dd-role{display:flex;align-items:center;gap:10px;width:100%;padding:9px 16px;border:0;background:none;cursor:pointer;text-align:start;color:var(--text)}
+.dd-role:hover{background:var(--bg)}
+.dd-role.on{background:var(--brand-50);color:var(--brand-700);font-weight:600}
+.dd-role small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+
+/* ---------- القائمة الجانبية اليمنى ---------- */
+.sidebar{position:fixed;top:var(--tb-h);bottom:0;right:0;width:var(--sb-w);background:#fff;border-left:1px solid var(--line);overflow-y:auto;padding:12px 10px 24px;z-index:50}
+.nav-label{font-size:11.5px;color:var(--muted);padding:14px 12px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:6px;color:var(--text-2);text-decoration:none;cursor:pointer;font-weight:500;position:relative;border:0;background:none;width:100%;text-align:start}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--brand-50);color:var(--brand-700);font-weight:600}
+.nav-item.active::before{content:"";position:absolute;right:-10px;top:7px;bottom:7px;width:3px;border-radius:3px 0 0 3px;background:var(--brand)}
+.nav-item.sub{padding-right:43px;font-size:13.5px}
+.nav-count{margin-inline-start:auto;background:var(--brand);color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:0 7px;min-width:20px;text-align:center;line-height:19px}
+.sb-scrim{display:none}
+
+/* ---------- المحتوى ---------- */
+.main{margin-right:var(--sb-w);padding:calc(var(--tb-h) + 22px) 28px 120px;min-height:100vh}
+.page{max-width:1240px;margin:0 auto}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+.crumbs a{text-decoration:none}.crumbs a:hover{color:var(--brand-700)}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:21px;font-weight:700;line-height:1.4}
+.page-head p{margin:4px 0 0;color:var(--text-2)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--text-2);text-decoration:none;font-weight:500;margin-bottom:12px}
+.back:hover{color:var(--brand-700)}
+
+/* ---------- البطاقات والأزرار والحقول ---------- */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg)}
+.card + .card{margin-top:16px}
+.card-h{padding:14px 18px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;gap:10px}
+.card-h h3{margin:0;font-size:15px;font-weight:600}
+.card-h .ic{color:var(--muted)}
+.card-h .end{margin-inline-start:auto}
+.card-b{padding:18px}
+.btn{height:38px;padding:0 16px;border-radius:6px;border:1px solid var(--line-3);background:#fff;color:var(--text);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--bg)}
+.btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-600);border-color:var(--brand-600)}
+.btn-success{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn-success:hover{background:#05603A}
+.btn-danger{color:var(--danger);border-color:var(--danger-line)}
+.btn-danger:hover{background:var(--danger-bg)}
+.btn-danger-s{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn-danger-s:hover{background:#912018}
+.btn-warn{color:var(--warn);border-color:var(--warn-line)}
+.btn-warn:hover{background:var(--warn-bg)}
+.btn-ghost{border-color:transparent;background:transparent}
+.btn-sm{height:32px;padding:0 11px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.opt:focus-visible,.nav-item:focus-visible,.cal-d:focus-visible,.dz:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.link{color:var(--brand-700);background:none;border:0;padding:0;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+.field{margin-bottom:24px}
+.field:last-child{margin-bottom:0}
+.flabel{display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:9px;font-size:14px}
+.req{color:var(--danger)}
+.fhint{font-size:12.5px;color:var(--muted);margin-top:7px;display:flex;gap:6px;align-items:flex-start}
+.input,.textarea{width:100%;height:40px;border:1px solid var(--line-3);border-radius:6px;padding:0 12px;background:#fff;color:var(--text)}
+.textarea{height:auto;min-height:112px;padding:10px 12px;resize:vertical;line-height:1.75}
+.input::placeholder,.textarea::placeholder{color:#98A1AE}
+.input:focus,.textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-100)}
+.input[readonly]{background:#F9FAFB;color:var(--text-2)}
+.field.has-error .input,.field.has-error .textarea,.field.has-error .combo-btn,.field.has-error .cl,.field.has-error .dz,.field.has-error .cal,.field.has-error .opt{border-color:var(--danger)}
+.ferr{display:none;color:var(--danger);font-size:12.5px;margin-top:7px;align-items:center;gap:5px;font-weight:500}
+.field.has-error .ferr{display:flex}
+.charcount{font-size:11.5px;color:var(--muted);text-align:left;margin-top:4px}
+input[type=checkbox]{accent-color:var(--brand);width:16px;height:16px;margin:0;cursor:pointer;flex:none}
+
+.alert{display:flex;gap:10px;padding:12px 14px;border-radius:8px;border:1px solid;font-size:13.5px;align-items:flex-start}
+.alert .ic{margin-top:2px}
+.alert b{font-weight:600}
+.alert-info{background:var(--info-bg);border-color:var(--info-line);color:#194185}
+.alert-warn{background:var(--warn-bg);border-color:var(--warn-line);color:#7A2E0E}
+.alert-ok{background:var(--ok-bg);border-color:var(--ok-line);color:#054F31}
+.alert-danger{background:var(--danger-bg);border-color:var(--danger-line);color:#7A271A}
+.alert-brand{background:var(--brand-50);border-color:var(--brand-100);color:#7C3A0B}
+.alert p{margin:2px 0 0}
+
+/* ---------- بطاقات الاختيار ---------- */
+.opt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{position:relative;display:flex;gap:13px;align-items:flex-start;text-align:start;padding:16px 16px 16px 44px;border:1px solid var(--line-3);border-radius:var(--r);background:#fff;cursor:pointer;color:inherit;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--brand-300)}
+.opt[aria-checked=true]{border-color:var(--brand);background:var(--brand-50);box-shadow:inset 0 0 0 1px var(--brand)}
+.opt-ic{width:44px;height:44px;border-radius:8px;background:var(--bg);color:var(--text-2);display:grid;place-items:center;flex:none;transition:background .15s,color .15s}
+.opt[aria-checked=true] .opt-ic{background:var(--brand);color:#fff}
+.opt-t{font-weight:600;font-size:14.5px;line-height:1.5}
+.opt-d{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.6}
+.opt-radio{position:absolute;top:16px;left:16px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line-3);background:#fff}
+.opt[aria-checked=true] .opt-radio{border-color:var(--brand)}
+.opt[aria-checked=true] .opt-radio::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:var(--brand)}
+.opt.compact{padding:12px 14px 12px 44px;align-items:center}
+.opt.compact .opt-ic{width:36px;height:36px}
+.opt.compact .opt-radio{top:50%;margin-top:-9px}
+
+/* ---------- الشارات والحالات ---------- */
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.lg{height:28px;font-size:13px;padding:0 12px}
+.st-pending{background:#F2F4F7;color:#344054;border-color:#E4E7EC}
+.st-progress{background:var(--info-bg);color:var(--info);border-color:var(--info-line)}
+.st-review{background:#F4F3FF;color:#5925DC;border-color:#D9D6FE}
+.st-returned{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line)}
+.st-done{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-line)}
+.st-rejected{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-line)}
+.dot-pending{background:#667085}.dot-progress{background:var(--info)}.dot-review{background:#6941C6}
+.dot-returned{background:#DC6803}.dot-done{background:#12B76A}.dot-rejected{background:#F04438}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:5px;font-size:11.5px;font-weight:600;background:var(--bg);color:var(--text-2);white-space:nowrap}
+.tag-brand{background:var(--brand-50);color:var(--brand-700)}
+.tag-new{background:var(--brand);color:#fff}
+.req-no{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;font-weight:600;color:var(--text-2);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.eno{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;color:var(--text-2);background:var(--bg);border-radius:4px;padding:0 5px;direction:ltr;unicode-bidi:isolate}
+
+/* ---------- قائمة الطلبات ---------- */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{padding:10px 14px;border:0;background:none;font-weight:500;color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:7px;align-items:center;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--brand-700);border-bottom-color:var(--brand);font-weight:600}
+.tab .cnt{background:var(--line-2);color:var(--text-2);border-radius:10px;padding:0 7px;font-size:11.5px;line-height:19px}
+.tab.active .cnt{background:var(--brand-100);color:var(--brand-700)}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;text-align:start;color:inherit}
+.stat:hover{border-color:var(--line-3)}
+.stat .n{font-size:22px;font-weight:700;line-height:1.3}
+.stat .l{display:flex;align-items:center;gap:7px;color:var(--text-2);font-size:12.5px}
+.stat .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.stat.active{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:var(--brand-50)}
+.toolbar{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line-2);align-items:center;flex-wrap:wrap}
+.search-in{position:relative;flex:1;min-width:220px;max-width:380px}
+.search-in .ic{position:absolute;right:11px;top:12px;color:var(--muted)}
+.search-in .input{padding-right:36px}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;min-width:980px}
+.tbl th{background:#F9FAFB;color:var(--muted);font-weight:600;font-size:12.5px;text-align:start;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:#FFFAF6}
+.tbl tr.mine td:first-child{box-shadow:inset -3px 0 0 var(--brand)}
+.t-title{display:flex;align-items:center;gap:8px;font-weight:600}
+.t-title .ic{color:var(--brand)}
+.t-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.owner{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.owner b{font-weight:600;font-size:13px;display:block;line-height:1.35}
+.owner small{color:var(--muted);font-size:11.5px;display:block;line-height:1.35}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.empty .ic{margin:0 auto 10px;color:var(--line-3)}
+.empty b{display:block;color:var(--text);font-weight:600;margin-bottom:2px}
+
+/* ---------- اختيار نوع الطلب ---------- */
+.type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.type-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:#fff;text-align:start;cursor:pointer;color:inherit;position:relative;transition:border-color .15s}
+.type-card:hover{border-color:var(--brand-300)}
+.type-card.featured{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.type-card .opt-ic{width:42px;height:42px}
+.type-card.featured .opt-ic{background:var(--brand-50);color:var(--brand)}
+.type-card .tc-t{font-weight:600;font-size:14.5px}
+.type-card .tc-d{font-size:12.5px;color:var(--muted);line-height:1.6}
+.type-card .tc-to{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+.type-card .tags{position:absolute;top:14px;left:14px;display:flex;gap:5px}
+
+/* ---------- نموذج الطلب ---------- */
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.side-sticky{position:sticky;top:calc(var(--tb-h) + 18px)}
+.steps{display:flex;align-items:center;gap:0;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 18px;margin-bottom:16px}
+.step{display:flex;align-items:center;gap:9px;color:var(--muted);font-weight:500;white-space:nowrap}
+.step .num{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line-3);display:grid;place-items:center;font-size:12.5px;font-weight:600;background:#fff}
+.step.cur{color:var(--text);font-weight:600}
+.step.cur .num{border-color:var(--brand);background:var(--brand);color:#fff}
+.step.done .num{border-color:var(--brand);color:var(--brand);background:var(--brand-50)}
+.step-line{flex:1;height:1.5px;background:var(--line);margin:0 12px;min-width:16px}
+.step-line.done{background:var(--brand-300)}
+.ro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.ro label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+.ro .input{display:flex;align-items:center;gap:8px}
+.auto-note{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:500;margin-inline-start:auto}
+.reveal{animation:reveal .22s ease-out}
+@keyframes reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.subpanel{border:1px solid var(--line);border-radius:var(--r);padding:18px;background:#FCFCFD}
+.form-foot{display:flex;gap:10px;align-items:center;padding:14px 18px;border-top:1px solid var(--line-2);background:#FCFCFD;border-radius:0 0 var(--r-lg) var(--r-lg)}
+.form-foot .end{margin-inline-start:auto;color:var(--muted);font-size:12.5px}
+.path-mini{list-style:none;margin:0;padding:0}
+.path-mini li{display:flex;gap:10px;position:relative;padding-bottom:16px}
+.path-mini li:last-child{padding-bottom:0}
+.path-mini li::before{content:"";position:absolute;right:13px;top:28px;bottom:2px;width:1.5px;background:var(--line)}
+.path-mini li:last-child::before{display:none}
+.path-mini .pm-n{width:28px;height:28px;border-radius:50%;background:var(--bg);color:var(--text-2);display:grid;place-items:center;font-weight:600;font-size:12px;flex:none}
+.path-mini b{display:block;font-weight:600;font-size:13px}
+.path-mini span{font-size:12px;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:600;text-align:left}
+
+/* القائمة المنسدلة بالبحث */
+.combo{position:relative}
+.combo-btn{display:flex;align-items:center;gap:10px;justify-content:space-between;cursor:pointer;text-align:start;min-height:48px;height:auto;padding:6px 12px}
+.combo-btn .ph{color:#98A1AE}
+.combo-btn .ic{color:var(--muted)}
+.combo-val{display:flex;align-items:center;gap:10px;min-width:0}
+.combo-val b{font-weight:600;display:block;line-height:1.4}
+.combo-sub{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);line-height:1.4}
+.combo-clear{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--muted)}
+.combo-clear:hover{background:var(--bg);color:var(--danger)}
+.combo-pop{position:absolute;top:calc(100% + 4px);right:0;left:0;background:#fff;border:1px solid var(--line-3);border-radius:var(--r);box-shadow:0 12px 32px rgba(16,24,40,.14);z-index:30;overflow:hidden}
+.combo-search{position:relative;padding:10px;border-bottom:1px solid var(--line-2)}
+.combo-search .ic{position:absolute;right:21px;top:22px;color:var(--muted)}
+.combo-search input{width:100%;height:38px;border:1px solid var(--line-3);border-radius:6px;padding:0 34px 0 10px}
+.combo-search input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-100)}
+.combo-list{list-style:none;margin:0;padding:6px;max-height:280px;overflow:auto}
+.combo-list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer}
+.combo-list li.act{background:var(--bg)}
+.combo-list li.sel{background:var(--brand-50)}
+.combo-list li .nm{font-weight:500;flex:1;min-width:0}
+.combo-list li .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap}
+.combo-list li.none{color:var(--muted);justify-content:center;cursor:default;padding:18px}
+.combo-list .ck{color:var(--brand);width:16px}
+.scope-note{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line-2);background:#FCFCFD}
+
+/* قائمة الاختيار المتعدد */
+.cl{border:1px solid var(--line-3);border-radius:var(--r);background:#fff;overflow:hidden}
+.cl-top{padding:10px;border-bottom:1px solid var(--line-2)}
+.cl-top .search-in{max-width:none}
+.cl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:#F9FAFB;border-bottom:1px solid var(--line-2);font-size:13px}
+.cl-bar label{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:600}
+.cl-count{color:var(--text-2)}
+.cl-count b{color:var(--brand-700)}
+.cl-list{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.cl-list li label{display:flex;align-items:center;gap:11px;padding:9px 14px;border-bottom:1px solid var(--line-2);cursor:pointer}
+.cl-list li:last-child label{border-bottom:0}
+.cl-list li label:hover{background:#FCFCFD}
+.cl-list li.on label{background:var(--brand-50)}
+.cl-list .nm{flex:1;min-width:0}
+.cl-list .nm b{font-weight:500;display:block;line-height:1.4}
+.cl-list .nm small{color:var(--muted);font-size:12px}
+.cl-list .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap}
+.cl-list .none{padding:22px;text-align:center;color:var(--muted)}
+.cl-selected{margin-top:12px;border:1px dashed var(--line-3);border-radius:var(--r);padding:12px 14px;background:#FCFCFD}
+.sel-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.sel-head b{font-weight:600}
+.sel-head .link{margin-inline-start:auto;font-size:12.5px}
+.pill{background:var(--brand);color:#fff;border-radius:10px;padding:0 8px;font-size:11.5px;font-weight:700;line-height:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 4px 0 10px;border:1px solid var(--line-3);border-radius:6px;background:#fff;font-size:12.5px;font-weight:500}
+.chip .x{width:22px;height:22px;border:0;border-radius:4px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.chip .x:hover{background:var(--danger-bg);color:var(--danger)}
+.chip.plain{padding:0 10px}
+.chips-empty{color:var(--muted);font-size:12.5px}
+
+/* التقويم */
+.cal-wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:stretch}
+.cal{border:1px solid var(--line-3);border-radius:var(--r);padding:12px;width:316px;max-width:100%;background:#fff;flex:none}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-h b{font-weight:600}
+.cal-nav{width:32px;height:32px;border:1px solid var(--line);border-radius:6px;background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--text-2)}
+.cal-nav:hover{background:var(--bg)}
+.cal-nav:disabled{opacity:.4;cursor:not-allowed}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-wd{font-size:11px;color:var(--muted);text-align:center;padding:4px 0;font-weight:600}
+.cal-d{height:38px;border:0;border-radius:6px;background:none;cursor:pointer;color:var(--text);font-weight:500;position:relative}
+.cal-d:hover{background:var(--brand-50)}
+.cal-d.we{color:var(--muted)}
+.cal-d.today::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--brand)}
+.cal-d.sel{background:var(--brand);color:#fff;font-weight:700}
+.cal-d.sel.today::after{background:#fff}
+.cal-d:disabled{color:#C8CDD5;cursor:not-allowed;background:none}
+.cal-legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line-2)}
+.cal-legend span{display:flex;align-items:center;gap:5px}
+.cal-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cal-side{flex:1;min-width:240px;border:1px solid var(--line);border-radius:var(--r);padding:14px;background:#FCFCFD;display:flex;flex-direction:column;gap:12px}
+.cal-side h4{margin:0;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.date-big{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--brand-100);background:var(--brand-50);border-radius:var(--r)}
+.date-big .dd{width:48px;height:52px;border-radius:6px;background:#fff;border:1px solid var(--brand-100);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.date-big .dd b{font-size:19px;color:var(--brand-700)}
+.date-big .dd small{font-size:10.5px;color:var(--muted)}
+.date-big .dt b{display:block;font-weight:600}
+.date-big .dt span{font-size:12px;color:var(--text-2)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.total{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:6px;background:#fff;border:1px solid var(--line)}
+.total b{font-size:16px;color:var(--brand-700)}
+
+/* رفع المرفقات */
+.dz{border:1.5px dashed var(--line-3);border-radius:var(--r);padding:22px;text-align:center;background:#FCFCFD;cursor:pointer;transition:border-color .15s,background .15s}
+.dz:hover,.dz.over{border-color:var(--brand);background:var(--brand-50)}
+.dz-ic{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 8px;color:var(--brand)}
+.dz-t{font-weight:500}
+.dz-h{font-size:12px;color:var(--muted);margin-top:4px}
+.files{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.file{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.fic{width:38px;height:40px;border-radius:6px;display:grid;place-items:center;font-size:10.5px;font-weight:700;flex:none;direction:ltr}
+.fic-x{background:#E7F4EC;color:#107C41}.fic-p{background:#FDECEA;color:#C5221F}.fic-i{background:#E8F0FE;color:#1A56DB}.fic-o{background:var(--bg);color:var(--text-2)}
+.fmeta{flex:1;min-width:0}
+.fmeta b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right;unicode-bidi:plaintext}
+.fmeta span{font-size:12px;color:var(--muted)}
+.fact{display:flex;gap:4px}
+
+/* ---------- تفاصيل الطلب ---------- */
+.req-head{display:flex;gap:18px;padding:18px;align-items:stretch;flex-wrap:wrap}
+.rh-main{display:flex;gap:14px;flex:1;min-width:300px}
+.rh-ic{width:52px;height:52px;border-radius:10px;background:var(--brand-50);color:var(--brand);display:grid;place-items:center;flex:none}
+.rh-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rh-main h1{margin:4px 0 6px;font-size:19px;font-weight:700;line-height:1.45}
+.rh-meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--text-2);font-size:13px}
+.rh-meta span{display:inline-flex;align-items:center;gap:5px}
+.rh-meta .ic{color:var(--muted)}
+.turn{min-width:250px;border:1px solid var(--brand-100);background:var(--brand-50);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.turn.closed{border-color:var(--line);background:#F9FAFB}
+.turn-l{font-size:12px;font-weight:700;color:var(--brand-700);display:flex;align-items:center;gap:6px}
+.turn.closed .turn-l{color:var(--muted)}
+.turn .owner b{font-size:14px}
+.turn-pulse{width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 0 rgba(243,112,33,.5);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(243,112,33,0)}100%{box-shadow:0 0 0 0 rgba(243,112,33,0)}}
+.hstep{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line-2)}
+.hs{padding:14px 18px;display:flex;gap:10px;align-items:flex-start;position:relative}
+.hs + .hs{border-right:1px solid var(--line-2)}
+.hs .num{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line-3);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;background:#fff;color:var(--muted)}
+.hs b{display:block;font-size:13px;font-weight:600;line-height:1.4}
+.hs small{display:block;font-size:11.5px;color:var(--muted);line-height:1.5}
+.hs.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.hs.cur{background:var(--brand-50)}
+.hs.cur .num{background:var(--brand);border-color:var(--brand);color:#fff}
+.hs.cur b{color:var(--brand-700)}
+.hs.bad .num{background:var(--danger);border-color:var(--danger);color:#fff}
+.hs.bad b{color:var(--danger)}
+.hs.skip{opacity:.55}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start;margin-top:16px}
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px;margin:0}
+.dl div{min-width:0}
+.dl dt{font-size:12px;color:var(--muted);margin-bottom:3px}
+.dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.reason{white-space:pre-wrap;margin:0;line-height:1.85;background:#FCFCFD;border:1px solid var(--line-2);border-radius:6px;padding:12px 14px}
+.emp-tbl{width:100%;border-collapse:collapse}
+.emp-tbl th{font-size:12px;color:var(--muted);font-weight:600;text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);background:#F9FAFB}
+.emp-tbl td{padding:9px 10px;border-bottom:1px solid var(--line-2)}
+.emp-tbl tr:last-child td{border-bottom:0}
+.emp-cell{display:flex;align-items:center;gap:9px;font-weight:500}
+.date-chips{display:flex;flex-wrap:wrap;gap:8px}
+.dchip{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.dchip .d{font-weight:700;font-size:17px;color:var(--brand-700);min-width:22px;text-align:center}
+.dchip small{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
+.dchip b{display:block;font-size:13px;font-weight:600;line-height:1.35}
+.action-card{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.action-card .card-h{background:var(--brand-50);border-radius:var(--r-lg) var(--r-lg) 0 0}
+.action-card .card-h .ic{color:var(--brand)}
+.todo{list-style:none;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#FCFCFD}
+.todo li{display:flex;gap:8px;padding:4px 0;font-size:13.5px}
+.todo li .ic{color:var(--brand);margin-top:3px}
+.confirm-box{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line-3);border-radius:var(--r);cursor:pointer;background:#fff}
+.confirm-box b{display:block;font-weight:600}
+.confirm-box small{color:var(--muted);font-size:12px}
+.confirm-box input{margin-top:3px}
+.act-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.act-row .end{margin-inline-start:auto;font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center}
+.demo-hint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border:1px dashed #C4B5FD;background:#FAF8FF;border-radius:var(--r);font-size:12.5px;color:#4A1FB8}
+.demo-hint .btn{margin-inline-start:auto}
+.exec-box{border:1px solid var(--line);border-radius:var(--r);padding:14px;background:#FCFCFD}
+.exec-box + .exec-box{margin-top:10px}
+.exec-box .eh{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.exec-box .eh b{font-weight:600}
+.exec-box .eh small{color:var(--muted);margin-inline-start:auto}
+.exec-box p{margin:0;white-space:pre-wrap}
+
+/* المسار الزمني */
+.vtl{list-style:none;margin:0;padding:0}
+.vtl li{display:flex;gap:12px;position:relative;padding-bottom:20px}
+.vtl li:last-child{padding-bottom:0}
+.vtl li::before{content:"";position:absolute;right:14px;top:32px;bottom:4px;width:2px;background:var(--line)}
+.vtl li.done::before{background:var(--ok-line)}
+.vtl li:last-child::before{display:none}
+.vtl .num{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line-3);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none;background:#fff;color:var(--muted)}
+.vtl li.done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+.vtl li.cur .num{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 0 0 4px var(--brand-100)}
+.vtl li.bad .num{background:var(--danger);border-color:var(--danger);color:#fff}
+.vtl li.skip{opacity:.5}
+.vtl .body{flex:1;min-width:0;padding-top:3px}
+.vtl b{display:block;font-weight:600;line-height:1.4}
+.vtl .who{font-size:12.5px;color:var(--text-2)}
+.vtl .when{font-size:11.5px;color:var(--muted)}
+.vtl .st{margin-top:5px}
+
+/* سجل الإجراءات */
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.log li:first-child{padding-top:0}
+.log li:last-child{border-bottom:0;padding-bottom:0}
+.log .lb{flex:1;min-width:0}
+.log .lt{font-size:13px;line-height:1.55}
+.log .lt b{font-weight:600}
+.log .lw{font-size:11.5px;color:var(--muted);margin-top:1px}
+.log .note{margin-top:7px;padding:8px 10px;background:#F9FAFB;border-radius:6px;border-right:3px solid var(--line-3);font-size:12.5px;white-space:pre-wrap}
+.log .note.warn{border-right-color:#F79009;background:var(--warn-bg)}
+.log .note.bad{border-right-color:#F04438;background:var(--danger-bg)}
+.log .note.ok{border-right-color:#12B76A;background:var(--ok-bg)}
+.log .latt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sys-ic{width:26px;height:26px;border-radius:50%;background:var(--bg);color:var(--muted);display:grid;place-items:center;flex:none}
+
+/* ---------- صفحة النجاح ---------- */
+.success{max-width:640px;margin:30px auto;text-align:center;padding:36px 28px}
+.success .big{width:68px;height:68px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px}
+.success h2{margin:0 0 6px;font-size:21px}
+.success p{margin:0 0 4px;color:var(--text-2)}
+.success .rn{display:inline-flex;margin:12px 0 18px;padding:6px 14px;background:var(--bg);border-radius:6px}
+.success .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+
+/* ---------- النافذة المنبثقة والتنبيهات ---------- */
+.modal-bk{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:100;display:grid;place-items:center;padding:16px;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.modal{background:#fff;border-radius:12px;width:520px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 24px 48px rgba(16,24,40,.2)}
+.modal-h{display:flex;align-items:center;gap:12px;padding:18px 20px 6px}
+.modal-h h3{margin:0;font-size:16.5px;font-weight:700}
+.modal-h .mi{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.mi.ok{background:var(--ok-bg);color:var(--ok)}.mi.warn{background:var(--warn-bg);color:var(--warn)}.mi.bad{background:var(--danger-bg);color:var(--danger)}.mi.brand{background:var(--brand-50);color:var(--brand)}
+.modal-h .x{margin-inline-start:auto}
+.modal-b{padding:10px 20px 6px;color:var(--text-2)}
+.modal-b .field{margin:14px 0 6px}
+.modal-f{display:flex;gap:10px;padding:16px 20px 20px}
+.toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;background:#1E2430;color:#fff;padding:11px 16px;border-radius:8px;box-shadow:0 12px 28px rgba(16,24,40,.25);font-size:13.5px;animation:tin .2s ease-out;max-width:90vw}
+.toast .ic{color:#6CE9A6}
+.toast.warn .ic{color:#FEC84B}
+.toast.bad .ic{color:#FDA29B}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- لوحة وضع التجربة ---------- */
+.demo{position:fixed;left:18px;bottom:18px;width:300px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(16,24,40,.18);z-index:90;overflow:hidden}
+.demo-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#1E2430;color:#fff;cursor:pointer;user-select:none}
+.demo-h b{font-size:13px;font-weight:600}
+.demo-h small{font-size:11px;opacity:.75;display:block;font-weight:400}
+.demo-h .tg{margin-inline-start:auto;transition:transform .2s}
+.demo.min .demo-h .tg{transform:rotate(180deg)}
+.demo.min .demo-b{display:none}
+.demo-b{padding:10px}
+.demo-role{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:none;cursor:pointer;text-align:start;color:var(--text)}
+.demo-role:hover{background:var(--bg)}
+.demo-role.on{border-color:var(--brand);background:var(--brand-50)}
+.demo-role b{display:block;font-size:13px;font-weight:600;line-height:1.35}
+.demo-role small{display:block;font-size:11.5px;color:var(--muted);line-height:1.35}
+.demo-role .rk{margin-inline-start:auto;font-size:10.5px}
+.demo-tip{margin:8px 2px 0;padding:9px 10px;border-radius:6px;background:var(--bg);font-size:12px;color:var(--text-2);line-height:1.6}
+.demo-f{display:flex;gap:6px;padding:0 10px 10px}
+.demo-f .btn{flex:1}
+.sim-note{font-size:11px;color:var(--muted);text-align:center;padding:0 10px 10px;line-height:1.5}
+
+/* ---------- الاستجابة ---------- */
+@media (max-width:1200px){
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .detail-grid{grid-template-columns:minmax(0,1fr) 330px}
+  .dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1024px){
+  .form-grid,.detail-grid{grid-template-columns:minmax(0,1fr)}
+  .side-sticky{position:static}
+  .type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hstep{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hs:nth-child(3){border-right:0}
+  .hs:nth-child(n+3){border-top:1px solid var(--line-2)}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(100%);transition:transform .2s;box-shadow:none}
+  body.sb-open .sidebar{transform:none;box-shadow:-12px 0 30px rgba(16,24,40,.15)}
+  body.sb-open .sb-scrim{display:block;position:fixed;inset:var(--tb-h) 0 0 0;background:rgba(16,24,40,.35);z-index:45}
+  .main{margin-right:0;padding:calc(var(--tb-h) + 16px) 14px 120px}
+  .tb-menu{display:grid}
+  .tb-brand{width:auto}
+  .tb-search{display:none}
+  .tb-user .tb-user-t{display:none}
+}
+@media (max-width:640px){
+  .opt-grid,.type-grid,.ro-grid{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dl{grid-template-columns:minmax(0,1fr)}
+  .steps .step span.l{display:none}
+  .hstep{grid-template-columns:minmax(0,1fr)}
+  .hs + .hs{border-right:0;border-top:1px solid var(--line-2)}
+  .demo{left:10px;right:10px;width:auto}
+  .tb-brand small{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- الشريط العلوي -->
+<header class="topbar">
+  <button class="tb-iconbtn tb-menu" id="sbToggle" aria-label="القائمة"></button>
+  <div class="tb-brand"><div class="tb-logo">ذ</div><div>ذروة الصعود<small>المنصة الداخلية</small></div></div>
+  <div class="tb-search"><span id="tbSearchIc"></span><input type="search" placeholder="ابحث في المنصة..." aria-label="بحث"></div>
+  <div class="tb-actions">
+    <button class="tb-iconbtn" id="bellBtn" aria-label="الإشعارات"></button>
+    <button class="tb-iconbtn" id="helpBtn" aria-label="المساعدة"></button>
+    <button class="tb-user" id="userBtn" aria-haspopup="true"></button>
+  </div>
+</header>
+<div id="dropHost"></div>
+
+<!-- القائمة الجانبية -->
+<aside class="sidebar" id="sidebar"></aside>
+<div class="sb-scrim" id="sbScrim"></div>
+
+<main class="main"><div class="page" id="view"></div></main>
+
+<!-- لوحة وضع التجربة -->
+<div class="demo" id="demo"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   أدوات عامة
+   ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase().trim();
+
+const ICONS={
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  swap:'<path d="M7 4 3 8l4 4"/><path d="M3 8h13a4 4 0 0 1 4 4"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8a4 4 0 0 1-4-4"/>',
+  tasks:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  wallet:'<rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M6 6V5a2 2 0 0 1 2-2h8"/>',
+  chart:'<path d="M3 21h18"/><path d="M6 17v-5"/><path d="M11 17V7"/><path d="M16 17v-8"/><path d="M21 17V4"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  calendar:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+  calClock:'<path d="M21 11V7a2.5 2.5 0 0 0-2.5-2.5h-13A2.5 2.5 0 0 0 3 7v11.5A2.5 2.5 0 0 0 5.5 21H11"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="17.5" cy="17.5" r="4.5"/><path d="M17.5 15.5v2.2l1.4.9"/>',
+  calPlus:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M12 12.5v5.5M9.25 15.25h5.5"/>',
+  calCheck:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m9 15 2 2 4-4"/>',
+  clip:'<path d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l8-8"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  checkCircle:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
+  xCircle:'<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
+  chevDown:'<path d="m6 9 6 6 6-6"/>',
+  chevLeft:'<path d="m15 6-6 6 6 6"/>',
+  chevRight:'<path d="m9 6 6 6-6 6"/>',
+  arrowRight:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  arrowLeft:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  fileText:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  send:'<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>',
+  undo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  alert:'<path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  building:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 21v-5h-5"/>',
+  flask:'<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+  edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+  history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+  route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/>',
+  shield:'<path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  tool:'<path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 6.3-6.3"/><path d="M14.7 6.3 13 4.5 4.5 13 3 18.5 8.5 17l1.5-1.5"/>',
+  cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.5-1.1L21 8H6.5"/>',
+  receipt:'<path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21z"/><path d="M9 8h6M9 12h6"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/>',
+  inbox:'<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>',
+  outbox:'<path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M3 13h5l1.5 3h5L16 13h5v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'
+};
+function ic(n,s=18,sw=1.75){return `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`}
+
+/* ---------- التواريخ ---------- */
+const LOC="ar-SA-u-ca-gregory-nu-latn";
+const fmtD=new Intl.DateTimeFormat(LOC,{day:"numeric",month:"long",year:"numeric"});
+const fmtDW=new Intl.DateTimeFormat(LOC,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const fmtWd=new Intl.DateTimeFormat(LOC,{weekday:"long"});
+const fmtMon=new Intl.DateTimeFormat(LOC,{month:"long"});
+const fmtMonS=new Intl.DateTimeFormat(LOC,{month:"short"});
+const fmtT=new Intl.DateTimeFormat(LOC,{hour:"numeric",minute:"2-digit"});
+const pad=n=>String(n).padStart(2,"0");
+const toISO=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseISO=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const dISO=s=>fmtD.format(parseISO(s));
+const dISOW=s=>fmtDW.format(parseISO(s));
+function dt(ts){const d=new Date(ts);return `${fmtD.format(d)} — ${fmtT.format(d)}`}
+function rel(ts){
+  const diff=Date.now()-ts, m=Math.round(diff/60000);
+  if(m<1) return "الآن";
+  if(m<60) return m===1?"قبل دقيقة":m===2?"قبل دقيقتين":m<=10?`قبل ${m} دقائق`:`قبل ${m} دقيقة`;
+  const h=Math.round(m/60);
+  if(h<24) return h===1?"قبل ساعة":h===2?"قبل ساعتين":h<=10?`قبل ${h} ساعات`:`قبل ${h} ساعة`;
+  const d=Math.round(h/24);
+  if(d<=30) return d===1?"أمس":d===2?"قبل يومين":d<=10?`قبل ${d} أيام`:`قبل ${d} يومًا`;
+  return fmtD.format(new Date(ts));
+}
+/* صيغ العدد العربية */
+function countAr(n,one,two,few,many){if(n===1)return one;if(n===2)return two;if(n>=3&&n<=10)return `${n} ${few}`;return `${n} ${many}`}
+const empCount=n=>countAr(n,"موظف واحد","موظفان","موظفين","موظفًا");
+const dayCount=n=>countAr(n,"يوم واحد","يومان","أيام","يومًا");
+const fmtSize=b=>b<1024?`${b} بايت`:b<1048576?`${(b/1024).toFixed(0)} ك.ب`:`${(b/1048576).toFixed(1)} م.ب`;
+
+/* =====================================================================
+   البيانات التجريبية — أسماء وأرقام وهمية بالكامل
+   ===================================================================== */
+const PEOPLE={
+  sultan:{key:"sultan",name:"سلطان العتيبي",title:"مدير إدارة العمليات",dept:"إدارة العمليات",deptId:"ops",color:"#C2410C"},
+  majed:{key:"majed",name:"ماجد الشمري",title:"مدير إدارة المبيعات",dept:"إدارة المبيعات",deptId:"sales",color:"#0E7490"},
+  firas:{key:"firas",name:"فراس الدوسري",title:"أخصائي الموارد البشرية",dept:"إدارة الموارد البشرية",deptId:"hr",color:"#175CD3"},
+  khalid:{key:"khalid",name:"خالد بدر السعيد",title:"مدير الموارد البشرية",dept:"إدارة الموارد البشرية",deptId:"hr",color:"#5925DC"},
+  abdullah:{key:"abdullah",name:"عبدالله الزهراني",title:"محاسب",dept:"الإدارة المالية",deptId:"fin",color:"#067647"}
+};
+const ROLES=[
+  {key:"manager",person:"sultan",label:"المدير المباشر",tip:"من «طلب جديد» اختر «طلب تعديل جداول العمل وأيام الراحة» وجرّب المسارين، ثم راجع الطلب وأرسله."},
+  {key:"firas",person:"firas",label:"التنفيذ — الموارد البشرية",tip:"افتح طلبًا «بانتظار التنفيذ»، ابدأ التنفيذ، أضف ملاحظاتك وإثبات التنفيذ، ثم «تم التنفيذ – إرسال للمراجعة»."},
+  {key:"hrm",person:"khalid",label:"مدير الموارد البشرية",tip:"افتح طلبًا «بانتظار المراجعة» ثم اعتمد التنفيذ وأقفل الطلب، أو أعده إلى فراس للتعديل، أو ارفضه مع ذكر السبب."},
+  {key:"employee",person:"abdullah",label:"موظف عادي",tip:"افتح «طلب جديد»: لن يظهر «طلب تعديل جداول العمل وأيام الراحة» ضمن أنواع الطلبات لأنه متاح للمديرين المخوّلين فقط."}
+];
+/* المديرون المخوّلون بتقديم الطلب — يحددها النظام الفعلي من الهيكل التنظيمي */
+const AUTHORIZED=new Set(["sultan","majed"]);
+
+const EMPLOYEES=[
+  {no:"1043",name:"محمد علي الشهري",title:"مشرف وردية",section:"فرع العليا",deptId:"ops"},
+  {no:"1051",name:"أحمد سعيد الغامدي",title:"كاشير",section:"فرع العليا",deptId:"ops"},
+  {no:"1058",name:"يوسف عبدالله القرني",title:"باريستا",section:"فرع العليا",deptId:"ops"},
+  {no:"1062",name:"سارة محمد المالكي",title:"كاشير",section:"فرع العليا",deptId:"ops"},
+  {no:"1067",name:"بندر فهد العنزي",title:"باريستا",section:"فرع العليا",deptId:"ops"},
+  {no:"1071",name:"فهد ناصر الحربي",title:"مشرف وردية",section:"فرع الملقا",deptId:"ops"},
+  {no:"1074",name:"نورة خالد السبيعي",title:"كاشير",section:"فرع الملقا",deptId:"ops"},
+  {no:"1080",name:"تركي سلمان الدوسري",title:"باريستا",section:"فرع الملقا",deptId:"ops"},
+  {no:"1083",name:"ريان عادل الزهراني",title:"باريستا",section:"فرع الملقا",deptId:"ops"},
+  {no:"1090",name:"عمر حمد الرشيدي",title:"رئيس طهاة",section:"المطبخ المركزي",deptId:"ops"},
+  {no:"1094",name:"خالد مبارك البقمي",title:"طاهٍ",section:"المطبخ المركزي",deptId:"ops"},
+  {no:"1097",name:"ماجد سعد الشمراني",title:"طاهٍ",section:"المطبخ المركزي",deptId:"ops"},
+  {no:"1102",name:"هيا عبدالرحمن القحطاني",title:"مراقبة جودة",section:"المطبخ المركزي",deptId:"ops"},
+  {no:"1106",name:"سلمان راشد الجهني",title:"عامل تحضير",section:"المطبخ المركزي",deptId:"ops"},
+  /* خارج نطاق إدارة العمليات — لا تظهر لسلطان العتيبي */
+  {no:"2011",name:"عبدالله حسن الزهراني",title:"محاسب",section:"الحسابات العامة",deptId:"fin"},
+  {no:"2015",name:"لمى إبراهيم العتيبي",title:"محاسبة",section:"الحسابات العامة",deptId:"fin"},
+  {no:"3021",name:"عبدالرحمن فيصل الحربي",title:"مندوب مبيعات",section:"المبيعات الميدانية",deptId:"sales"},
+  {no:"3026",name:"نواف عيد المطيري",title:"مندوب مبيعات",section:"المبيعات الميدانية",deptId:"sales"},
+  {no:"3030",name:"غادة سامي الحارثي",title:"منسقة مبيعات",section:"دعم المبيعات",deptId:"sales"}
+];
+const EMP=Object.fromEntries(EMPLOYEES.map(e=>[e.no,e]));
+const empRef=no=>{const e=EMP[no];return{no:e.no,name:e.name,title:e.title,section:e.section}};
+
+const WS_TITLE="طلب تعديل جداول العمل وأيام الراحة";
+const ACTION={
+  schedule:{label:"تغيير جدول عمل موظف أو عدة موظفين",short:"تغيير جدول العمل",icon:"calClock"},
+  rest:{label:"إضافة أيام راحة للموظف",short:"إضافة أيام راحة",icon:"calPlus"}
+};
+const STATUS={
+  pending_exec:{label:"بانتظار التنفيذ",cls:"st-pending",dot:"dot-pending"},
+  in_progress:{label:"قيد التنفيذ",cls:"st-progress",dot:"dot-progress"},
+  pending_review:{label:"بانتظار المراجعة",cls:"st-review",dot:"dot-review"},
+  returned:{label:"معاد للتعديل",cls:"st-returned",dot:"dot-returned"},
+  completed:{label:"مكتمل",cls:"st-done",dot:"dot-done"},
+  rejected:{label:"مرفوض",cls:"st-rejected",dot:"dot-rejected"}
+};
+const STATUS_ORDER=["pending_exec","in_progress","pending_review","returned","completed","rejected"];
+const OPEN=new Set(["pending_exec","in_progress","pending_review","returned"]);
+
+/* أنواع الطلبات بين الأقسام — بقية الأنواع للعرض فقط */
+const REQUEST_TYPES=[
+  {k:"ws",title:WS_TITLE,desc:"تغيير جداول عمل الموظفين أو منحهم أيام راحة إضافية، بدلًا من رفعها عبر لوحة Trello.",to:"إدارة الموارد البشرية",icon:"calClock",managersOnly:true,isNew:true},
+  {k:"letter",title:"طلب خطاب تعريف",desc:"إصدار خطاب تعريف بالراتب أو بدونه لجهة محددة.",to:"إدارة الموارد البشرية",icon:"mail"},
+  {k:"it",title:"طلب دعم تقني",desc:"مشكلة في جهاز أو حساب أو صلاحية على أحد الأنظمة.",to:"إدارة تقنية المعلومات",icon:"monitor"},
+  {k:"maint",title:"طلب صيانة",desc:"أعطال المرافق والمعدات في الفروع والمكاتب.",to:"إدارة المرافق",icon:"tool"},
+  {k:"purchase",title:"طلب مشتريات",desc:"شراء مواد أو مستلزمات تشغيلية.",to:"إدارة المشتريات",icon:"cart"},
+  {k:"payment",title:"طلب صرف مدفوعات",desc:"صرف مستحقات لمورد أو جهة وفق قوالب المدفوعات.",to:"الإدارة المالية",icon:"receipt"}
+];
+
+/* =====================================================================
+   التخزين المحلي (للمحاكاة فقط)
+   ===================================================================== */
+const KEY="droua-ws-request-prototype-v1";
+let DB=load()||seed();
+function load(){
+  try{
+    const j=JSON.parse(localStorage.getItem(KEY));
+    if(!j||!Array.isArray(j.requests)) return null;
+    /* روابط الملفات المرفوعة (blob:) لا تبقى بعد إعادة تحميل الصفحة */
+    const strip=a=>(a||[]).forEach(f=>{delete f.url});
+    j.requests.forEach(r=>{strip(r.attachments);(r.execs||[]).forEach(x=>strip(x.proof));(r.log||[]).forEach(l=>strip(l.files))});
+    return j;
+  }catch(e){return null}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+
+function seed(){
+  const now=Date.now(),H=3600e3;
+  const h=x=>now-x*H;
+  const day=o=>toISO(addDays(today(),o));
+  const L=(at,by,kind,text,extra={})=>Object.assign({at,by,kind,text},extra);
+  const sys=(at,text)=>L(at,"system","system",text);
+  const reqs=[
+    {id:"REQ-2026-0141",type:"ws",title:WS_TITLE,action:"schedule",scope:"multi",requester:"sultan",toDept:"hr",createdAt:h(214),
+     employees:["1043","1051","1058"].map(empRef),
+     reason:"نقل الموظفين إلى الوردية المسائية لتغطية ضغط العمل في فترة المساء بعد افتتاح الجلسات الخارجية في فرع العليا.",
+     attachments:[{name:"جدول-فرع-العليا-ديسمبر.xlsx",size:48213,ext:"xlsx"}],effectiveDate:day(-3),status:"completed",
+     execs:[{at:h(190),notes:"تم تعديل جداول الورديات للموظفين الثلاثة في منصة جسر اعتبارًا من تاريخ التفعيل المطلوب.",proof:[{name:"لقطة-جسر-الورديات.png",size:212400,ext:"png"}]}],
+     log:[L(h(214),"sultan","submit","قدّم الطلب"),sys(h(214),"انتقل الطلب تلقائيًا إلى فراس الدوسري للتنفيذ"),
+          L(h(196),"firas","start","بدأ تنفيذ الطلب"),
+          L(h(190),"firas","exec","نفّذ الإجراء في منصة جسر وأرسل الطلب للمراجعة",{note:"تم تعديل جداول الورديات للموظفين الثلاثة في منصة جسر اعتبارًا من تاريخ التفعيل المطلوب.",files:[{name:"لقطة-جسر-الورديات.png",size:212400,ext:"png"}]}),
+          sys(h(190),"انتقل الطلب إلى خالد بدر السعيد للمراجعة النهائية"),
+          L(h(170),"khalid","approve","اعتمد التنفيذ وأقفل الطلب",{note:"تم التحقق من الجداول في جسر."}),
+          sys(h(170),"اكتمل الطلب وأُشعر مقدم الطلب، وحُفظت البيانات في سجل الطلب")]},
+
+    {id:"REQ-2026-0145",type:"ws",title:WS_TITLE,action:"rest",requester:"sultan",toDept:"hr",createdAt:h(70),
+     employees:[empRef("1090")],restDates:[day(4),day(11)],
+     reason:"راحة تعويضية عن العمل خلال يومي راحته الأسبوعيين الماضيين لتغطية طلبيات الفعالية الخاصة في المطبخ المركزي.",
+     attachments:[],status:"pending_review",
+     execs:[{at:h(20),notes:"تمت إضافة يومي الراحة في منصة جسر كأيام راحة تعويضية (دون خصم من رصيد الإجازات السنوية).",proof:[]}],
+     log:[L(h(70),"sultan","submit","قدّم الطلب"),sys(h(70),"انتقل الطلب تلقائيًا إلى فراس الدوسري للتنفيذ"),
+          L(h(46),"firas","start","بدأ تنفيذ الطلب"),
+          L(h(20),"firas","exec","نفّذ الإجراء في منصة جسر وأرسل الطلب للمراجعة",{note:"تمت إضافة يومي الراحة في منصة جسر كأيام راحة تعويضية (دون خصم من رصيد الإجازات السنوية)."}),
+          sys(h(20),"انتقل الطلب إلى خالد بدر السعيد للمراجعة النهائية")]},
+
+    {id:"REQ-2026-0147",type:"ws",title:WS_TITLE,action:"schedule",scope:"single",requester:"sultan",toDept:"hr",createdAt:h(98),
+     employees:[empRef("1074")],
+     reason:"طلبت الموظفة تحويل دوامها إلى الفترة الصباحية لظروف دراسية، وتمت تغطية الفترة المسائية بموظف آخر من الفرع.",
+     attachments:[{name:"جدول-نورة-السبيعي.pdf",size:96510,ext:"pdf"}],effectiveDate:day(7),status:"returned",
+     execs:[{at:h(50),notes:"تم تحديث الجدول في جسر.",proof:[]}],
+     log:[L(h(98),"sultan","submit","قدّم الطلب"),sys(h(98),"انتقل الطلب تلقائيًا إلى فراس الدوسري للتنفيذ"),
+          L(h(75),"firas","start","بدأ تنفيذ الطلب"),
+          L(h(50),"firas","exec","نفّذ الإجراء في منصة جسر وأرسل الطلب للمراجعة",{note:"تم تحديث الجدول في جسر."}),
+          sys(h(50),"انتقل الطلب إلى خالد بدر السعيد للمراجعة النهائية"),
+          L(h(26),"khalid","return","أعاد الطلب إلى فراس الدوسري للتعديل",{note:"يرجى إرفاق لقطة من جسر توضح الجدول بعد التعديل، والتأكد من أن تاريخ التفعيل مطابق للطلب.",tone:"warn"}),
+          sys(h(26),"عاد الطلب إلى فراس الدوسري")]},
+
+    {id:"REQ-2026-0149",type:"ws",title:WS_TITLE,action:"rest",requester:"sultan",toDept:"hr",createdAt:h(18),
+     employees:[empRef("1067")],restDates:[day(2),day(3),day(4)],
+     reason:"تبديل أيام الراحة الأسبوعية بسبب تغطيته دوام زميله خلال أيام راحته الأسبوع الماضي.",
+     attachments:[],status:"pending_exec",execs:[],
+     log:[L(h(18),"sultan","submit","قدّم الطلب"),sys(h(18),"انتقل الطلب تلقائيًا إلى فراس الدوسري للتنفيذ")]},
+
+    {id:"REQ-2026-0150",type:"ws",title:WS_TITLE,action:"schedule",scope:"multi",requester:"sultan",toDept:"hr",createdAt:h(9),
+     employees:["1094","1097","1106"].map(empRef),
+     reason:"إعادة توزيع ورديات المطبخ المركزي لتقليل ساعات العمل الإضافي، وتوحيد بداية الدوام لفريق التحضير.",
+     attachments:[{name:"ورديات-المطبخ-المركزي.xlsx",size:61844,ext:"xlsx"},{name:"توزيع-المهام.pdf",size:120330,ext:"pdf"}],
+     effectiveDate:day(10),status:"in_progress",execs:[],
+     log:[L(h(9),"sultan","submit","قدّم الطلب"),sys(h(9),"انتقل الطلب تلقائيًا إلى فراس الدوسري للتنفيذ"),L(h(2),"firas","start","بدأ تنفيذ الطلب")]},
+
+    {id:"REQ-2026-0138",type:"ws",title:WS_TITLE,action:"rest",requester:"sultan",toDept:"hr",createdAt:h(330),
+     employees:[empRef("1080")],restDates:[day(-9)],
+     reason:"منح الموظف يوم راحة إضافي.",
+     attachments:[],status:"rejected",
+     execs:[{at:h(300),notes:"تمت إضافة يوم الراحة في جسر.",proof:[]}],
+     log:[L(h(330),"sultan","submit","قدّم الطلب"),sys(h(330),"انتقل الطلب تلقائيًا إلى فراس الدوسري للتنفيذ"),
+          L(h(310),"firas","start","بدأ تنفيذ الطلب"),
+          L(h(300),"firas","exec","نفّذ الإجراء في منصة جسر وأرسل الطلب للمراجعة",{note:"تمت إضافة يوم الراحة في جسر."}),
+          sys(h(300),"انتقل الطلب إلى خالد بدر السعيد للمراجعة النهائية"),
+          L(h(280),"khalid","reject","رفض الطلب",{note:"سبب الطلب غير كافٍ، ويوم الراحة يقع ضمن فترة نقص في الحضور بالفرع. يُرجى إلغاء ما أُضيف في جسر، ويمكن رفع طلب جديد بسبب مفصل.",tone:"bad"}),
+          sys(h(280),"أُقفل الطلب بحالة «مرفوض» وأُشعر مقدم الطلب")]},
+
+    {id:"REQ-2026-0146",type:"ws",title:WS_TITLE,action:"schedule",scope:"single",requester:"majed",toDept:"hr",createdAt:h(30),
+     employees:[empRef("3021")],
+     reason:"تغيير جدول المندوب ليتوافق مع مواعيد زيارات العملاء الجدد في المنطقة الشمالية.",
+     attachments:[{name:"جدول-الزيارات-الميدانية.pdf",size:88100,ext:"pdf"}],effectiveDate:day(5),status:"pending_exec",execs:[],
+     log:[L(h(30),"majed","submit","قدّم الطلب"),sys(h(30),"انتقل الطلب تلقائيًا إلى فراس الدوسري للتنفيذ")]},
+
+    /* طلبات من أنواع أخرى — للعرض في القوائم فقط */
+    {id:"REQ-2026-0144",type:"other",title:"طلب صيانة",requester:"sultan",toDept:"facilities",toName:"إدارة المرافق",createdAt:h(52),status:"in_progress",ownerName:"إدارة المرافق",employees:[]},
+    {id:"REQ-2026-0143",type:"other",title:"طلب دعم تقني",requester:"abdullah",toDept:"it",toName:"إدارة تقنية المعلومات",createdAt:h(60),status:"in_progress",ownerName:"إدارة تقنية المعلومات",employees:[]},
+    {id:"REQ-2026-0136",type:"other",title:"طلب خطاب تعريف",requester:"abdullah",toDept:"hr",toName:"إدارة الموارد البشرية",createdAt:h(400),status:"completed",employees:[]}
+  ];
+  const N=(to,at,text,reqId,read=false)=>({id:Math.random().toString(36).slice(2),to,at,text,reqId,read});
+  return {
+    role:"manager",seq:151,requests:reqs,
+    notifs:[
+      N("firas",h(18),"طلب جديد بانتظار التنفيذ من سلطان العتيبي — إضافة أيام راحة","REQ-2026-0149"),
+      N("firas",h(26),"أعاد خالد بدر السعيد الطلب إليك للتعديل","REQ-2026-0147"),
+      N("firas",h(30),"طلب جديد بانتظار التنفيذ من ماجد الشمري — تغيير جدول العمل","REQ-2026-0146",true),
+      N("khalid",h(20),"طلب بانتظار مراجعتك النهائية — نفّذه فراس الدوسري","REQ-2026-0145"),
+      N("sultan",h(170),"اكتمل طلبك وتم إقفاله — تغيير جدول العمل","REQ-2026-0141",true),
+      N("sultan",h(280),"تم رفض طلبك — إضافة أيام راحة","REQ-2026-0138",true)
+    ]
+  };
+}
+
+/* =====================================================================
+   الهوية والصلاحيات
+   ===================================================================== */
+const roleObj=()=>ROLES.find(r=>r.key===DB.role)||ROLES[0];
+const me=()=>PEOPLE[roleObj().person];
+const canSubmitWS=()=>AUTHORIZED.has(me().key);
+/* الموظفون التابعون لنطاق إدارة المستخدم الحالي فقط (وفق الهيكل التنظيمي) */
+const scopeEmployees=()=>EMPLOYEES.filter(e=>e.deptId===me().deptId);
+function ownerKey(r){
+  if(r.type!=="ws") return null;
+  return ({pending_exec:"firas",in_progress:"firas",returned:"firas",pending_review:"khalid"})[r.status]||null;
+}
+function canView(r){
+  const k=me().key;
+  if(r.requester===k) return true;
+  if(r.type==="ws"&&(k==="firas"||k==="khalid")) return true;
+  return false;
+}
+const findReq=id=>DB.requests.find(r=>r.id===id);
+function avatar(p,size=""){
+  const parts=p.name.split(" ").filter(Boolean);
+  const ini=(parts[0]||"").charAt(0)+(parts.length>1?parts[parts.length-1].replace(/^ال/,"").charAt(0):"");
+  return `<span class="avatar ${size}" style="background:${p.color||"#667085"}">${esc(ini)}</span>`;
+}
+function empAvatar(e,size="sm"){
+  const parts=e.name.split(" ");const ini=parts[0].charAt(0)+parts[parts.length-1].replace(/^ال/,"").charAt(0);
+  return `<span class="avatar ${size}" style="background:#98A2B3">${esc(ini)}</span>`;
+}
+const badge=(s,lg)=>`<span class="badge ${STATUS[s].cls}${lg?" lg":""}">${STATUS[s].label}</span>`;
+
+/* =====================================================================
+   عناصر عامة: التنبيهات والنوافذ المنبثقة
+   ===================================================================== */
+function toast(msg,tone="ok"){
+  const t=document.createElement("div");
+  t.className="toast "+tone;
+  t.innerHTML=ic(tone==="ok"?"checkCircle":tone==="bad"?"xCircle":"info",18)+`<span>${msg}</span>`;
+  $("#toasts").appendChild(t);
+  setTimeout(()=>{t.style.transition="opacity .3s";t.style.opacity="0";setTimeout(()=>t.remove(),300)},3200);
+}
+function modal(o){
+  const bk=document.createElement("div");
+  bk.className="modal-bk";
+  bk.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-h">${o.icon?`<span class="mi ${o.tone||"brand"}">${ic(o.icon,20)}</span>`:""}<h3 id="mTitle">${o.title}</h3>
+      <button class="btn btn-ghost btn-sm x" data-close aria-label="إغلاق">${ic("x",18)}</button></div>
+    <div class="modal-b">${o.body||""}
+      ${o.reasonLabel?`<div class="field" data-f="mreason"><label class="flabel" for="mReason">${o.reasonLabel}${o.requireReason?'<span class="req">*</span>':' <span class="muted" style="font-weight:400">(اختياري)</span>'}</label>
+        <textarea class="textarea" id="mReason" placeholder="${esc(o.reasonPh||"")}"></textarea>
+        <div class="ferr">${ic("alert",14)} ${o.reasonErr||"هذا الحقل إلزامي"}</div></div>`:""}
+    </div>
+    <div class="modal-f"><button class="btn ${o.confirmClass||"btn-primary"}" data-ok>${o.confirmIcon?ic(o.confirmIcon,17):""}${o.confirmText||"تأكيد"}</button><button class="btn" data-close>إلغاء</button></div>
+  </div>`;
+  document.body.appendChild(bk);
+  const close=()=>{bk.remove();document.removeEventListener("keydown",onKey)};
+  const onKey=e=>{if(e.key==="Escape")close()};
+  document.addEventListener("keydown",onKey);
+  bk.addEventListener("mousedown",e=>{if(e.target===bk)close()});
+  $$("[data-close]",bk).forEach(b=>b.onclick=close);
+  const ta=$("#mReason",bk);
+  if(ta){ta.focus();ta.oninput=()=>ta.closest(".field").classList.remove("has-error")}
+  $("[data-ok]",bk).onclick=()=>{
+    const v=ta?ta.value.trim():"";
+    if(o.requireReason&&!v){ta.closest(".field").classList.add("has-error");ta.focus();return}
+    close();o.onConfirm&&o.onConfirm(v);
+  };
+}
+
+/* =====================================================================
+   الشريط العلوي والقائمة الجانبية ولوحة التجربة
+   ===================================================================== */
+function renderChrome(){
+  const u=me();
+  $("#sbToggle").innerHTML=ic("menu",22);
+  const si=$("#tbSearchIc");if(si)si.outerHTML=ic("search",16);
+  $("#helpBtn").innerHTML=ic("help",20);
+  const unread=DB.notifs.filter(n=>n.to===u.key&&!n.read).length;
+  $("#bellBtn").innerHTML=ic("bell",20)+(unread?`<span class="tb-badge">${unread}</span>`:"");
+  $("#userBtn").innerHTML=`${avatar(u)}<span class="tb-user-t"><b>${esc(u.name)}</b><span>${esc(u.title)}</span></span>${ic("chevDown",16)}`;
+
+  const myCount=DB.requests.filter(r=>ownerKey(r)===u.key).length;
+  const nav=(icon,label,opts={})=>`<button class="nav-item${opts.active?" active":""}${opts.sub?" sub":""}" ${opts.href?`data-href="${opts.href}"`:"data-stub"}>${opts.sub?"":ic(icon,19)}<span>${label}</span>${opts.count?`<span class="nav-count">${opts.count}</span>`:""}</button>`;
+  const h=location.hash||"";
+  $("#sidebar").innerHTML=`
+    ${nav("home","الرئيسية")}
+    <div class="nav-label">الخدمات</div>
+    ${nav("swap","الطلبات بين الأقسام",{active:true,href:"#/requests",count:myCount})}
+    ${nav("",`الطلبات المرسلة`,{sub:true,href:"#/requests?tab=sent"})}
+    ${nav("",`طلب جديد`,{sub:true,href:"#/new"})}
+    ${nav("tasks","المهام")}
+    ${nav("calendar","الإجازات والحضور")}
+    ${nav("wallet","المدفوعات")}
+    <div class="nav-label">الموارد البشرية</div>
+    ${nav("users","الموظفون")}
+    ${nav("building","الهيكل التنظيمي")}
+    ${nav("chart","التقارير")}
+    <div class="nav-label">النظام</div>
+    ${nav("settings","الإعدادات")}`;
+  renderDemo();
+}
+function renderDemo(){
+  const d=$("#demo"),cur=roleObj();
+  const min=localStorage.getItem(KEY+"-demo-min")!=="0";
+  d.innerHTML=`<div class="demo-h" id="demoH">${ic("flask",18)}<div><b>وضع التجربة — تبديل الدور</b><small>للعرض فقط، غير موجود في المنصة الفعلية</small></div>${ic("chevDown",16).replace('class="ic"','class="ic tg"')}</div>
+   <div class="demo-b">
+    ${ROLES.map((r,i)=>{const p=PEOPLE[r.person];return `<button class="demo-role${r.key===cur.key?" on":""}" data-role="${r.key}">${avatar(p,"sm")}<span><b>${i+1}. ${esc(r.label)}</b><small>${esc(p.name)} — ${esc(p.title)}</small></span>${r.key===cur.key?`<span class="tag tag-brand rk">الحالي</span>`:""}</button>`}).join("")}
+    <div class="demo-tip">${ic("info",14).replace('class="ic"','class="ic" style="display:inline;vertical-align:-2px"')} ${esc(cur.tip)}</div>
+   </div>
+   <div class="demo-f"><button class="btn btn-sm" id="demoReset">${ic("refresh",15)} إعادة ضبط البيانات</button></div>
+   <div class="sim-note">الصلاحيات وتحديثات منصة جسر هنا محاكاة تجريبية، ولا يوجد ربط فعلي بأي نظام.</div>`;
+  if(min) d.classList.add("min");
+  $("#demoH").onclick=()=>{d.classList.toggle("min");localStorage.setItem(KEY+"-demo-min",d.classList.contains("min")?"1":"0")};
+  $$("[data-role]",d).forEach(b=>b.onclick=()=>switchRole(b.dataset.role));
+  $("#demoReset").onclick=()=>modal({title:"إعادة ضبط البيانات التجريبية",icon:"refresh",tone:"warn",body:"<p style='margin:0'>سيتم حذف كل ما أضفته أثناء التجربة واستعادة الطلبات النموذجية الأصلية.</p>",confirmText:"إعادة الضبط",confirmClass:"btn-primary",
+    onConfirm:()=>{const role=DB.role;localStorage.removeItem(KEY);DB=seed();DB.role=role;F=null;EXEC={};save();location.hash="#/requests";renderChrome();route();toast("تمت إعادة ضبط البيانات التجريبية")}});
+}
+function switchRole(k){
+  if(DB.role===k) return;
+  DB.role=k;save();closeDrop();
+  const p=me();
+  toast(`أنت الآن تستخدم المنصة بصفتك: ${esc(p.name)} — ${esc(p.title)}`,"info");
+  LS.tab=null;LS.status="";
+  renderChrome();route();
+}
+
+/* القوائم المنبثقة: الإشعارات والمستخدم */
+let DROP=null;
+function closeDrop(){$("#dropHost").innerHTML="";DROP=null}
+function openDrop(kind){
+  if(DROP===kind){closeDrop();return}
+  DROP=kind;const u=me();
+  if(kind==="bell"){
+    const list=DB.notifs.filter(n=>n.to===u.key).sort((a,b)=>b.at-a.at);
+    $("#dropHost").innerHTML=`<div class="dropdown" style="left:${window.innerWidth>900?"210px":"12px"}"><div class="dd-h">الإشعارات ${list.some(n=>!n.read)?`<button class="link" id="readAll" style="font-size:12.5px">تحديد الكل كمقروء</button>`:""}</div>
+      ${list.length?`<ul class="dd-list">${list.map(n=>`<li class="${n.read?"":"unread"}" data-n="${n.id}">${ic("bell",18).replace('class="ic"','class="ic" style="color:var(--brand);margin-top:3px"')}<div><div class="n-t">${esc(n.text)}</div><div class="n-d"><span class="req-no" style="font-size:11px">${n.reqId}</span> · ${rel(n.at)}</div></div></li>`).join("")}</ul>`:`<div class="dd-empty">لا توجد إشعارات</div>`}</div>`;
+    const ra=$("#readAll");if(ra)ra.onclick=e=>{e.stopPropagation();list.forEach(n=>n.read=true);save();closeDrop();renderChrome()};
+    $$("[data-n]").forEach(li=>li.onclick=()=>{const n=DB.notifs.find(x=>x.id===li.dataset.n);n.read=true;save();closeDrop();renderChrome();location.hash="#/req/"+n.reqId});
+  }else{
+    $("#dropHost").innerHTML=`<div class="dropdown" style="width:320px"><div class="dd-user">${avatar(u,"lg")}<div><b>${esc(u.name)}</b><span class="muted" style="font-size:12.5px">${esc(u.title)} · ${esc(u.dept)}</span></div></div>
+      <div class="dd-sec">تبديل الدور (وضع التجربة)</div>
+      ${ROLES.map(r=>{const p=PEOPLE[r.person];return `<button class="dd-role${r.key===DB.role?" on":""}" data-r="${r.key}">${avatar(p,"sm")}<span>${esc(p.name)}<small>${esc(r.label)}</small></span></button>`}).join("")}
+      <div style="height:8px"></div></div>`;
+    $$("[data-r]").forEach(b=>b.onclick=()=>switchRole(b.dataset.r));
+  }
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("#bellBtn")){openDrop("bell");return}
+  if(e.target.closest("#userBtn")){openDrop("user");return}
+  if(DROP&&!e.target.closest(".dropdown")) closeDrop();
+  const nav=e.target.closest(".nav-item");
+  if(nav){
+    document.body.classList.remove("sb-open");
+    if(nav.dataset.href){location.hash=nav.dataset.href}
+    else toast("هذا القسم خارج نطاق النموذج التجريبي","info");
+  }
+  if(e.target.closest("#helpBtn")) toast("استخدم «وضع التجربة» أسفل الشاشة للتبديل بين الأدوار وتجربة المسار كاملًا","info");
+  if(e.target.closest("#sbToggle")) document.body.classList.toggle("sb-open");
+  if(e.target.closest("#sbScrim")) document.body.classList.remove("sb-open");
+  /* إغلاق القوائم المنسدلة للبحث عند النقر خارجها */
+  $$(".combo-pop").forEach(p=>{if(!p.hidden&&!p.parentElement.contains(e.target)){p.hidden=true;p.parentElement.querySelector(".combo-btn").setAttribute("aria-expanded","false")}});
+});
+
+/* =====================================================================
+   التوجيه
+   ===================================================================== */
+function route(){
+  const h=location.hash||"#/requests";
+  const [path,qs]=h.slice(1).split("?");
+  const parts=path.split("/").filter(Boolean);
+  window.scrollTo(0,0);
+  if(parts[0]==="new"&&parts[1]==="ws") return viewForm();
+  if(parts[0]==="new") return viewTypes();
+  if(parts[0]==="req"&&parts[1]) return viewDetail(decodeURIComponent(parts[1]));
+  if(parts[0]==="sent"&&parts[1]) return viewSent(decodeURIComponent(parts[1]));
+  if(qs){const p=new URLSearchParams(qs);if(p.get("tab"))LS.tab=p.get("tab")}
+  return viewList();
+}
+window.addEventListener("hashchange",()=>{renderChrome();route()});
+const V=()=>$("#view");
+const crumbs=(...items)=>`<div class="crumbs"><a href="#/requests">الرئيسية</a>${items.map(i=>`${ic("chevLeft",12)}${i.href?`<a href="${i.href}">${i.t}</a>`:`<span>${i.t}</span>`}`).join("")}</div>`;
+
+/* =====================================================================
+   1) قائمة الطلبات بين الأقسام
+   ===================================================================== */
+const LS={tab:null,status:"",q:""};
+function tabsFor(){
+  const k=me().key;
+  if(k==="firas") return [{k:"action",label:"بانتظار إجرائي"},{k:"hr",label:"الطلبات الواردة للموارد البشرية"}];
+  if(k==="khalid") return [{k:"action",label:"بانتظار مراجعتي"},{k:"hr",label:"الطلبات الواردة للموارد البشرية"}];
+  return [{k:"sent",label:"الطلبات المرسلة"},{k:"incoming",label:"الطلبات الواردة لإدارتي"}];
+}
+function dataset(tab){
+  const k=me().key;
+  if(tab==="sent") return DB.requests.filter(r=>r.requester===k);
+  if(tab==="incoming") return [];
+  if(tab==="action") return DB.requests.filter(r=>ownerKey(r)===k);
+  if(tab==="hr") return DB.requests.filter(r=>r.toDept==="hr");
+  return [];
+}
+function viewList(){
+  const u=me(),tabs=tabsFor();
+  if(!tabs.find(t=>t.k===LS.tab)) LS.tab=tabs[0].k;
+  const base=dataset(LS.tab);
+  const q=norm(LS.q);
+  const rows=base.filter(r=>{
+    if(LS.status&&r.status!==LS.status) return false;
+    if(q){
+      const rq=PEOPLE[r.requester];
+      const hay=norm([r.id,r.title,rq&&rq.name,r.action&&ACTION[r.action].label,...(r.employees||[]).flatMap(e=>[e.name,e.no])].join(" "));
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a,b)=>b.createdAt-a.createdAt);
+
+  const intro=canSubmitWS()?`<div class="alert alert-brand" style="margin-bottom:16px">${ic("calClock",20)}<div><b>جديد: ${WS_TITLE}</b><p>يمكنك الآن رفع طلبات تعديل جداول عمل موظفيك أو منحهم أيام راحة إضافية مباشرة من المنصة، بدلًا من لوحة «مسؤول الموارد البشرية – HR Manager» في Trello.</p></div><a class="btn btn-sm btn-primary" href="#/new/ws" style="margin-inline-start:auto;align-self:center">قدّم الطلب الآن</a></div>`:"";
+
+  V().innerHTML=`
+    ${crumbs({t:"الطلبات بين الأقسام"})}
+    <div class="page-head"><div><h1>الطلبات بين الأقسام</h1><p>${u.key==="firas"||u.key==="khalid"?"الطلبات الواردة إلى إدارة الموارد البشرية ومتابعة مراحل تنفيذها.":"تابع طلباتك المرسلة إلى الإدارات الأخرى وحالة كل طلب."}</p></div>
+      <a class="btn btn-primary" href="#/new">${ic("plus",17)} طلب جديد</a></div>
+    ${intro}
+    <div class="tabs" role="tablist">${tabs.map(t=>`<button class="tab${t.k===LS.tab?" active":""}" data-tab="${t.k}" role="tab">${t.label}<span class="cnt">${dataset(t.k).length}</span></button>`).join("")}</div>
+    <div class="stats">${STATUS_ORDER.map(s=>`<button class="stat${LS.status===s?" active":""}" data-st="${s}"><div class="n">${base.filter(r=>r.status===s).length}</div><div class="l"><span class="dot ${STATUS[s].dot}"></span>${STATUS[s].label}</div></button>`).join("")}</div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="search-in">${ic("search",16)}<input class="input" id="lq" type="search" placeholder="ابحث برقم الطلب أو اسم الموظف أو رقمه الوظيفي..." value="${esc(LS.q)}"></div>
+        ${LS.status?`<span class="tag tag-brand">الحالة: ${STATUS[LS.status].label} <button class="link" id="clrSt" style="text-decoration:none" aria-label="إزالة التصفية">${ic("x",13)}</button></span>`:""}
+        <span class="muted" style="margin-inline-start:auto;font-size:12.5px">${rows.length} من ${base.length} طلب</span>
+      </div>
+      ${rows.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr>
+        <th>رقم الطلب</th><th>نوع الطلب</th><th>نوع الإجراء</th><th>الموظفون المعنيون</th><th>مقدم الطلب</th><th>تاريخ التقديم</th><th>الحالة</th><th>دورك الآن</th><th></th>
+      </tr></thead><tbody>${rows.map(rowHTML).join("")}</tbody></table></div>`
+      :`<div class="empty">${ic("inbox",40,1.4)}<b>${LS.tab==="incoming"?"لا توجد طلبات واردة لإدارتك":LS.tab==="action"?"لا توجد طلبات بانتظار إجرائك":"لا توجد طلبات مطابقة"}</b>${LS.tab==="action"?"ستظهر هنا الطلبات التي يكون دورك فيها هو المرحلة الحالية.":"جرّب تغيير التصفية أو البحث."}</div>`}
+    </div>`;
+  $$("[data-tab]").forEach(b=>b.onclick=()=>{LS.tab=b.dataset.tab;LS.status="";viewList()});
+  $$("[data-st]").forEach(b=>b.onclick=()=>{LS.status=LS.status===b.dataset.st?"":b.dataset.st;viewList()});
+  const c=$("#clrSt");if(c)c.onclick=()=>{LS.status="";viewList()};
+  const lq=$("#lq");
+  lq.oninput=()=>{LS.q=lq.value;const pos=lq.selectionStart;viewList();const n=$("#lq");n.focus();n.setSelectionRange(pos,pos)};
+  $$("tr[data-id]").forEach(tr=>tr.onclick=()=>{
+    const r=findReq(tr.dataset.id);
+    if(r.type!=="ws"){toast("تفاصيل هذا النوع من الطلبات خارج نطاق النموذج التجريبي","info");return}
+    location.hash="#/req/"+r.id;
+  });
+}
+function ownerCell(r){
+  if(r.type!=="ws"){
+    if(!OPEN.has(r.status)) return `<span class="muted">— مقفل</span>`;
+    return `<div class="owner"><span class="avatar sm" style="background:#98A2B3">${ic("building",14)}</span><div><b>${esc(r.ownerName||"—")}</b></div></div>`;
+  }
+  const k=ownerKey(r);
+  if(!k) return `<span class="muted" style="display:inline-flex;gap:5px;align-items:center">${ic("lock",14)} مقفل</span>`;
+  const p=PEOPLE[k],mine=k===me().key;
+  return `<div class="owner">${avatar(p,"sm")}<div><b>${mine?"أنت":esc(p.name)}</b><small>${r.status==="pending_review"?"المراجعة النهائية":"التنفيذ"}</small></div></div>`;
+}
+function empSummary(r){
+  const e=r.employees||[];
+  if(!e.length) return `<span class="muted">—</span>`;
+  return `<div style="font-weight:500">${esc(e[0].name.split(" ").slice(0,1).concat(e[0].name.split(" ").slice(-1)).join(" "))}${e.length>1?` <span class="tag">+${e.length-1}</span>`:""}</div><div class="t-sub">${e.length>1?empCount(e.length):`<span class="eno">${e[0].no}</span>`}</div>`;
+}
+function rowHTML(r){
+  const rq=PEOPLE[r.requester],mine=ownerKey(r)===me().key;
+  return `<tr class="click${mine?" mine":""}" data-id="${r.id}">
+    <td><span class="req-no">${r.id}</span></td>
+    <td><div class="t-title">${r.type==="ws"?ic(ACTION[r.action].icon,17):ic("fileText",17).replace('class="ic"','class="ic" style="color:var(--muted)"')}<span>${esc(r.title)}</span></div><div class="t-sub">إلى: ${r.type==="ws"?"إدارة الموارد البشرية":esc(r.toName)}</div></td>
+    <td>${r.type==="ws"?`<span class="tag ${r.action==="rest"?"":"tag-brand"}">${ACTION[r.action].short}</span>`:`<span class="muted">—</span>`}</td>
+    <td>${empSummary(r)}</td>
+    <td><div style="font-weight:500">${esc(rq.name)}</div><div class="t-sub">${esc(rq.dept)}</div></td>
+    <td><div>${fmtD.format(new Date(r.createdAt))}</div><div class="t-sub">${rel(r.createdAt)}</div></td>
+    <td>${badge(r.status)}</td>
+    <td>${ownerCell(r)}</td>
+    <td>${mine?`<span class="btn btn-sm btn-primary">${ic("play",15)} إجراء</span>`:`<span class="btn btn-sm">${ic("eye",15)} عرض</span>`}</td>
+  </tr>`;
+}
+
+/* =====================================================================
+   2) اختيار نوع الطلب
+   ===================================================================== */
+function viewTypes(){
+  const u=me();
+  /* الطلب الجديد مخفي تمامًا عن غير المخوّلين — لا يُعرض ولا يُشار إليه */
+  const types=REQUEST_TYPES.filter(t=>!t.managersOnly||canSubmitWS());
+  V().innerHTML=`
+    ${crumbs({t:"الطلبات بين الأقسام",href:"#/requests"},{t:"طلب جديد"})}
+    <div class="page-head"><div><h1>طلب جديد</h1><p>اختر نوع الطلب والإدارة المستقبلة له.</p></div></div>
+    <div class="card" style="margin-bottom:16px"><div class="card-b" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      ${avatar(u,"lg")}<div><div class="muted" style="font-size:12px">مقدم الطلب</div><b>${esc(u.name)}</b> <span class="muted">— ${esc(u.title)}</span></div>
+      <div style="margin-inline-start:auto" class="muted">${ic("building",16).replace('class="ic"','class="ic" style="display:inline;vertical-align:-3px"')} ${esc(u.dept)}</div>
+    </div></div>
+    <div class="card"><div class="card-h">${ic("list",18)}<h3>أنواع الطلبات بين الأقسام</h3><span class="end muted" style="font-size:12.5px">${types.length} أنواع متاحة لك</span></div>
+    <div class="card-b"><div class="type-grid">
+      ${types.map(t=>`<button class="type-card${t.k==="ws"?" featured":""}" data-type="${t.k}">
+        ${t.k==="ws"?`<span class="tags"><span class="tag tag-new">جديد</span><span class="tag">${ic("shield",12)} للمديرين فقط</span></span>`:""}
+        <span class="opt-ic">${ic(t.icon,22)}</span>
+        <span class="tc-t">${t.title}</span><span class="tc-d">${t.desc}</span>
+        <span class="tc-to">${ic("building",14)} الجهة المستقبلة: <b style="font-weight:600">${t.to}</b></span>
+      </button>`).join("")}
+    </div></div></div>`;
+  $$("[data-type]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.type==="ws"){F=null;location.hash="#/new/ws"}
+    else toast("هذا النوع من الطلبات موجود حاليًا في المنصة وخارج نطاق هذا النموذج","info");
+  });
+}
+
+/* =====================================================================
+   3) نموذج «طلب تعديل جداول العمل وأيام الراحة»
+   ===================================================================== */
+let F=null;
+function newForm(){
+  F={stage:"edit",owner:me().key,action:null,scope:null,single:null,multi:[],reason:"",files:[],effDate:null,
+     restEmp:null,restDates:[],restReason:"",calA:null,calB:null};
+}
+function viewNotAvailable(){
+  V().innerHTML=`${crumbs({t:"الطلبات بين الأقسام",href:"#/requests"},{t:"طلب جديد"})}
+  <div class="card"><div class="empty">${ic("lock",40,1.4)}<b>نوع الطلب غير متاح</b>لا تملك صلاحية تقديم هذا النوع من الطلبات.<div style="margin-top:14px"><a class="btn" href="#/new">العودة إلى أنواع الطلبات</a></div></div></div>`;
+}
+function stepsHTML(cur){
+  const s=[["1","نوع الإجراء"],["2","بيانات الطلب"],["3","المراجعة والإرسال"]];
+  return `<div class="steps">${s.map((x,i)=>`${i?`<span class="step-line${i<cur?" done":""}"></span>`:""}<span class="step${i+1===cur?" cur":i+1<cur?" done":""}"><span class="num">${i+1<cur?ic("check",14,2.4):x[0]}</span><span class="l">${x[1]}</span></span>`).join("")}</div>`;
+}
+function sideInfo(){
+  return `<div class="side-sticky">
+    <div class="card"><div class="card-h">${ic("route",18)}<h3>مسار الطلب بعد الإرسال</h3></div><div class="card-b">
+      <ol class="path-mini">
+        <li><span class="pm-n">1</span><div><b>تقديم الطلب</b><span>المدير المباشر — ${esc(me().name)}</span></div></li>
+        <li><span class="pm-n">2</span><div><b>التنفيذ في منصة جسر</b><span>فراس الدوسري — الموارد البشرية</span></div></li>
+        <li><span class="pm-n">3</span><div><b>المراجعة النهائية والإقفال</b><span>خالد بدر السعيد — مدير الموارد البشرية</span></div></li>
+        <li><span class="pm-n">4</span><div><b>إكمال الطلب</b><span>إشعار مقدم الطلب وحفظه في السجل</span></div></li>
+      </ol></div></div>
+    <div class="card"><div class="card-b">
+      <div class="kv"><span class="k">الجهة المستقبلة</span><span class="v">إدارة الموارد البشرية</span></div>
+      <div class="kv"><span class="k">نطاق الموظفين المتاحين</span><span class="v">${empCount(scopeEmployees().length)}</span></div>
+      <div class="kv"><span class="k">الصلاحية</span><span class="v">مدير إدارة مخوّل</span></div>
+    </div></div>
+    <div class="alert alert-info" style="margin-top:16px">${ic("info",18)}<div>أيام الراحة في هذا الطلب <b>لا تُعامل كإجازة سنوية</b> ولا تُخصم من رصيد الإجازات السنوية للموظف.</div></div>
+  </div>`;
+}
+function optCard(group,val,icon,title,desc,checked,compact){
+  return `<button type="button" class="opt${compact?" compact":""}" role="radio" aria-checked="${checked}" data-group="${group}" data-val="${val}">
+    <span class="opt-radio"></span><span class="opt-ic">${ic(icon,compact?19:22)}</span><span><span class="opt-t">${title}</span>${desc?`<span class="opt-d" style="display:block">${desc}</span>`:""}</span></button>`;
+}
+function errHTML(msg){return `<div class="ferr">${ic("alert",14)} ${msg}</div>`}
+
+function viewForm(){
+  if(!canSubmitWS()) return viewNotAvailable();
+  if(!F||F.owner!==me().key) newForm();
+  if(F.stage==="review") return viewReview();
+  const u=me();
+  const scopeN=scopeEmployees().length;
+  V().innerHTML=`
+    ${crumbs({t:"الطلبات بين الأقسام",href:"#/requests"},{t:"طلب جديد",href:"#/new"},{t:WS_TITLE})}
+    <div class="page-head"><div><h1>${WS_TITLE}</h1><p>الجهة المستقبلة: إدارة الموارد البشرية</p></div>
+      <a class="btn" href="#/new">${ic("arrowRight",16)} تغيير نوع الطلب</a></div>
+    <div id="stepsHost">${stepsHTML(F.action?2:1)}</div>
+    <div class="form-grid">
+      <div>
+        <div class="card"><div class="card-h">${ic("user",18)}<h3>بيانات مقدم الطلب</h3><span class="auto-note">${ic("lock",13)} تُعبأ تلقائيًا من حسابك</span></div>
+          <div class="card-b"><div class="ro-grid">
+            <div class="ro"><label>مقدم الطلب</label><div class="input" aria-readonly="true" style="background:#F9FAFB">${esc(u.name)}</div></div>
+            <div class="ro"><label>المسمى الوظيفي</label><div class="input" style="background:#F9FAFB">${esc(u.title)}</div></div>
+            <div class="ro"><label>الإدارة</label><div class="input" style="background:#F9FAFB">${esc(u.dept)}</div></div>
+            <div class="ro"><label>الجهة المستقبلة</label><div class="input" style="background:#F9FAFB">إدارة الموارد البشرية</div></div>
+          </div></div></div>
+
+        <div class="card"><div class="card-h">${ic("calendar",18)}<h3>تفاصيل الطلب</h3></div>
+          <div class="card-b">
+            <div class="field" data-f="action">
+              <div class="flabel">يرجى تحديد نوع الإجراء المطلوب<span class="req">*</span></div>
+              <div class="opt-grid" role="radiogroup">
+                ${optCard("action","schedule","calClock","تغيير جدول عمل موظف أو عدة موظفين","تعديل الورديات أو أوقات الدوام مع إرفاق الجدول الجديد وتاريخ تفعيله.",F.action==="schedule")}
+                ${optCard("action","rest","calPlus","إضافة أيام راحة للموظف","منح الموظف يومًا أو عدة أيام راحة — لا تُخصم من رصيد الإجازات السنوية.",F.action==="rest")}
+              </div>${errHTML("يرجى اختيار نوع الإجراء المطلوب")}
+            </div>
+
+            <!-- المسار الأول: تغيير جدول العمل -->
+            <div id="pathA" hidden>
+              <div class="field" data-f="scope">
+                <div class="flabel">تحديد نطاق تعديل جدول العمل<span class="req">*</span></div>
+                <div class="opt-grid" role="radiogroup">
+                  ${optCard("scope","single","user","موظف واحد","",F.scope==="single",true)}
+                  ${optCard("scope","multi","users","عدة موظفين","",F.scope==="multi",true)}
+                </div>${errHTML("يرجى تحديد نطاق تعديل جدول العمل")}
+              </div>
+              <div class="field" data-f="single" id="singleWrap" hidden>
+                <label class="flabel">يرجى اختيار الموظف المراد تغيير جدول عمله<span class="req">*</span></label>
+                <div id="comboA"></div>${errHTML("يرجى اختيار الموظف")}
+              </div>
+              <div class="field" data-f="multi" id="multiWrap" hidden>
+                <div class="flabel">يرجى تحديد الموظفين المراد تغيير جداول عملهم<span class="req">*</span></div>
+                <div id="checklist"></div>${errHTML("يجب اختيار موظف واحد على الأقل")}
+              </div>
+              <div id="commonA" hidden>
+                <div class="field" data-f="reason">
+                  <label class="flabel" for="reasonA">ما سبب تغيير جدول العمل؟<span class="req">*</span></label>
+                  <textarea class="textarea" id="reasonA" maxlength="1000" placeholder="اكتب سبب تغيير جدول العمل بوضوح، مثل: إعادة توزيع الورديات، تغطية فترة الذروة، ظروف خاصة بالموظف...">${esc(F.reason)}</textarea>
+                  <div class="charcount"><span id="ccA">${F.reason.length}</span> / 1000</div>${errHTML("يرجى كتابة سبب تغيير جدول العمل")}
+                </div>
+                <div class="field" data-f="files">
+                  <div class="flabel">${ic("clip",16)} يرجى إرفاق جدول العمل الجديد<span class="req">*</span></div>
+                  <div id="dzA"></div>${errHTML("إرفاق جدول العمل الجديد شرط إلزامي")}
+                </div>
+                <div class="field" data-f="effDate">
+                  <div class="flabel">${ic("calendar",16)} متى يبدأ تطبيق جدول العمل الجديد؟<span class="req">*</span></div>
+                  <div class="cal-wrap"><div id="calA"></div><div class="cal-side" id="calAside"></div></div>${errHTML("يرجى تحديد تاريخ بدء تطبيق الجدول الجديد")}
+                </div>
+              </div>
+            </div>
+
+            <!-- المسار الثاني: إضافة أيام راحة -->
+            <div id="pathB" hidden>
+              <div class="field" data-f="restEmp">
+                <label class="flabel">يرجى اختيار الموظف المراد منحه أيام راحة<span class="req">*</span></label>
+                <div id="comboB"></div>${errHTML("يرجى اختيار الموظف")}
+              </div>
+              <div class="field" data-f="restDates">
+                <div class="flabel">${ic("calPlus",16)} يرجى تحديد تواريخ أيام الراحة المطلوبة<span class="req">*</span></div>
+                <div class="cal-wrap"><div id="calB"></div><div class="cal-side" id="calBside"></div></div>
+                <div class="fhint">${ic("info",14)} اضغط على أي يوم لتحديده أو إلغاء تحديده. يمكنك اختيار أيام متتالية أو متفرقة، ولتحديد فترة متتالية دفعة واحدة اضغط على أول يوم ثم على آخر يوم مع الاستمرار بالضغط على مفتاح Shift.</div>
+                ${errHTML("يرجى تحديد يوم راحة واحد على الأقل")}
+              </div>
+              <div class="field" data-f="restReason">
+                <label class="flabel" for="reasonB">ما سبب منح الموظف أيام الراحة؟<span class="req">*</span></label>
+                <textarea class="textarea" id="reasonB" maxlength="1000" placeholder="مثال: راحة تعويضية، تبديل أيام الراحة الأسبوعية، تغطية دوام موظف آخر خلال يوم الراحة، أو أسباب تشغيلية أخرى.">${esc(F.restReason)}</textarea>
+                <div class="charcount"><span id="ccB">${F.restReason.length}</span> / 1000</div>${errHTML("يرجى كتابة سبب منح أيام الراحة")}
+              </div>
+              <div class="alert alert-info">${ic("info",18)}<div>لا يُعامل هذا الطلب كطلب إجازة سنوية، ولا تُخصم أيام الراحة تلقائيًا من رصيد الإجازات السنوية للموظف.</div></div>
+            </div>
+          </div>
+          <div class="form-foot">
+            <button class="btn btn-primary" id="toReview">${ic("eye",17)} مراجعة الطلب</button>
+            <a class="btn" href="#/requests">إلغاء</a>
+            <span class="end"><span class="req">*</span> حقول إلزامية</span>
+          </div>
+        </div>
+      </div>
+      ${sideInfo()}
+    </div>`;
+
+  /* بطاقات الاختيار */
+  $$(".opt[data-group]").forEach(b=>b.onclick=()=>{
+    const g=b.dataset.group,v=b.dataset.val;
+    F[g]=v;
+    $$(`.opt[data-group="${g}"]`).forEach(x=>x.setAttribute("aria-checked",String(x===b)));
+    clearErr(g);
+    applyVisibility(g);
+  });
+
+  /* المكوّنات */
+  const opts=scopeEmployees();
+  Combo($("#comboA"),{options:opts,get:()=>F.single,set:v=>{F.single=v;clearErr("single");applyVisibility()},scopeN});
+  Combo($("#comboB"),{options:opts,get:()=>F.restEmp,set:v=>{F.restEmp=v;clearErr("restEmp")},scopeN});
+  Checklist($("#checklist"),{options:opts,get:()=>F.multi,set:arr=>{F.multi=arr;if(arr.length)clearErr("multi");applyVisibility()}});
+  Dropzone($("#dzA"),{files:F.files,onChange:()=>{if(F.files.length)clearErr("files")},hint:"Excel أو PDF أو صور (PNG ،JPG) — بحد أقصى 10 ميجابايت للملف"});
+  const tdy=today();
+  Calendar($("#calA"),{mode:"single",state:F,key:"calA",min:tdy,get:()=>F.effDate,set:v=>{F.effDate=v;clearErr("effDate");paintSideA()}});
+  Calendar($("#calB"),{mode:"multi",state:F,key:"calB",min:addDays(tdy,-60),get:()=>F.restDates,set:v=>{F.restDates=v;if(v.length)clearErr("restDates");paintSideB()}});
+  paintSideA();paintSideB();
+
+  const ta=$("#reasonA"),tb=$("#reasonB");
+  ta.oninput=()=>{F.reason=ta.value;$("#ccA").textContent=ta.value.length;if(ta.value.trim())clearErr("reason")};
+  tb.oninput=()=>{F.restReason=tb.value;$("#ccB").textContent=tb.value.length;if(tb.value.trim())clearErr("restReason")};
+  $("#toReview").onclick=goReview;
+  applyVisibility();
+}
+function applyVisibility(changed){
+  const show=(id,on)=>{const el=$("#"+id);if(!el)return;const was=!el.hidden;el.hidden=!on;if(on&&!was&&changed)el.classList.add("reveal")};
+  show("pathA",F.action==="schedule");
+  show("pathB",F.action==="rest");
+  show("singleWrap",F.scope==="single");
+  show("multiWrap",F.scope==="multi");
+  const hasEmp=(F.scope==="single"&&!!F.single)||(F.scope==="multi"&&F.multi.length>0);
+  show("commonA",hasEmp);
+  const sh=$("#stepsHost");if(sh)sh.innerHTML=stepsHTML(F.action?2:1);
+}
+function clearErr(f){const el=$(`.field[data-f="${f}"]`);if(el)el.classList.remove("has-error")}
+function paintSideA(){
+  const el=$("#calAside");if(!el)return;
+  const t=today(),nextSun=addDays(t,((7-t.getDay())%7)||7),nextMonth=new Date(t.getFullYear(),t.getMonth()+1,1);
+  el.innerHTML=`<h4>${ic("calCheck",16)} تاريخ التفعيل المحدد</h4>
+    ${F.effDate?`<div class="date-big"><div class="dd"><b>${parseISO(F.effDate).getDate()}</b><small>${fmtMonS.format(parseISO(F.effDate))}</small></div><div class="dt"><b>${dISOW(F.effDate)}</b><span>يبدأ تطبيق الجدول الجديد من هذا التاريخ</span></div></div>`
+      :`<div class="chips-empty">لم يتم تحديد التاريخ بعد. اختر اليوم الذي يبدأ فيه تطبيق الجدول الجديد من التقويم.</div>`}
+    <div><div class="muted" style="font-size:12px;margin-bottom:6px">اختيارات سريعة</div><div class="quick">
+      <button type="button" class="btn btn-sm" data-q="${toISO(nextSun)}">بداية الأسبوع القادم</button>
+      <button type="button" class="btn btn-sm" data-q="${toISO(nextMonth)}">بداية الشهر القادم</button>
+      ${F.effDate?`<button type="button" class="btn btn-sm btn-ghost" data-q="">${ic("x",14)} مسح</button>`:""}
+    </div></div>`;
+  $$("[data-q]",el).forEach(b=>b.onclick=()=>{
+    F.effDate=b.dataset.q||null;
+    if(F.effDate){const d=parseISO(F.effDate);F.calA=`${d.getFullYear()}-${d.getMonth()}`;clearErr("effDate")}
+    $("#calA")._paint();paintSideA();
+  });
+}
+function paintSideB(){
+  const el=$("#calBside");if(!el)return;
+  const ds=[...F.restDates].sort();
+  el.innerHTML=`<h4>${ic("calCheck",16)} التواريخ المحددة ${ds.length?`<span class="pill">${ds.length}</span>`:""}
+      ${ds.length?`<button type="button" class="link" id="clrDates" style="margin-inline-start:auto;font-size:12.5px">مسح الكل</button>`:""}</h4>
+    ${ds.length?`<div class="chips">${ds.map(d=>`<span class="chip">${ic("calendar",14).replace('class="ic"','class="ic" style="color:var(--brand)"')}${fmtWd.format(parseISO(d))}، ${dISO(d)}<button type="button" class="x" data-rm="${d}" aria-label="حذف التاريخ">${ic("x",13)}</button></span>`).join("")}</div>`
+      :`<div class="chips-empty">لم يتم تحديد أي يوم بعد. اختر يومًا أو أكثر من التقويم.</div>`}
+    <div class="total" style="margin-top:auto"><span>إجمالي أيام الراحة المحددة</span><b>${ds.length?dayCount(ds.length):"0"}</b></div>`;
+  $$("[data-rm]",el).forEach(b=>b.onclick=()=>{F.restDates=F.restDates.filter(x=>x!==b.dataset.rm);$("#calB")._paint();paintSideB()});
+  const c=$("#clrDates",el);if(c)c.onclick=()=>{F.restDates=[];$("#calB")._paint();paintSideB()};
+}
+
+/* ---------- التحقق والمراجعة ---------- */
+function validate(){
+  const e=[];
+  if(!F.action) e.push("action");
+  if(F.action==="schedule"){
+    if(!F.scope) e.push("scope");
+    if(F.scope==="single"&&!F.single) e.push("single");
+    if(F.scope==="multi"&&!F.multi.length) e.push("multi");
+    const hasEmp=(F.scope==="single"&&F.single)||(F.scope==="multi"&&F.multi.length);
+    if(hasEmp){
+      if(!F.reason.trim()) e.push("reason");
+      if(!F.files.length) e.push("files");
+      if(!F.effDate) e.push("effDate");
+    }
+  }
+  if(F.action==="rest"){
+    if(!F.restEmp) e.push("restEmp");
+    if(!F.restDates.length) e.push("restDates");
+    if(!F.restReason.trim()) e.push("restReason");
+  }
+  return e;
+}
+function goReview(){
+  const errs=validate();
+  $$(".field.has-error").forEach(f=>f.classList.remove("has-error"));
+  if(errs.length){
+    errs.forEach(f=>{const el=$(`.field[data-f="${f}"]`);if(el)el.classList.add("has-error")});
+    const first=$(`.field[data-f="${errs[0]}"]`);
+    if(first) first.scrollIntoView({behavior:"smooth",block:"center"});
+    toast(errs.length===1?"يرجى استكمال الحقل الإلزامي المحدد":`يرجى استكمال ${errs.length<=10?errs.length+" حقول":errs.length+" حقلًا"} إلزامية`,"bad");
+    return;
+  }
+  F.stage="review";viewReview();window.scrollTo(0,0);
+}
+function draftEmployees(){
+  if(F.action==="rest") return [empRef(F.restEmp)];
+  return F.scope==="single"?[empRef(F.single)]:F.multi.map(empRef);
+}
+function viewReview(){
+  const u=me(),emps=draftEmployees(),isS=F.action==="schedule";
+  V().innerHTML=`
+    ${crumbs({t:"الطلبات بين الأقسام",href:"#/requests"},{t:"طلب جديد",href:"#/new"},{t:"مراجعة الطلب"})}
+    <div class="page-head"><div><h1>مراجعة الطلب قبل الإرسال</h1><p>تأكد من صحة البيانات، ولا يمكنك تعديل الطلب بعد بدء تنفيذه.</p></div></div>
+    ${stepsHTML(3)}
+    <div class="form-grid"><div>
+      <div class="card"><div class="card-h">${ic(ACTION[F.action].icon,18)}<h3>${WS_TITLE}</h3><span class="end"><span class="tag tag-brand">${ACTION[F.action].short}</span></span></div>
+        <div class="card-b"><dl class="dl">
+          <div><dt>نوع الإجراء</dt><dd>${ACTION[F.action].label}</dd></div>
+          <div><dt>مقدم الطلب</dt><dd>${esc(u.name)}</dd></div>
+          <div><dt>الإدارة</dt><dd>${esc(u.dept)}</dd></div>
+          <div><dt>الجهة المستقبلة</dt><dd>إدارة الموارد البشرية</dd></div>
+          ${isS?`<div><dt>نطاق التعديل</dt><dd>${F.scope==="single"?"موظف واحد":"عدة موظفين ("+empCount(emps.length)+")"}</dd></div>
+                 <div><dt>تاريخ تطبيق الجدول الجديد</dt><dd>${dISOW(F.effDate)}</dd></div>`
+               :`<div><dt>إجمالي أيام الراحة</dt><dd>${dayCount(F.restDates.length)}</dd></div>`}
+        </dl></div></div>
+      <div class="card"><div class="card-h">${ic("users",18)}<h3>الموظفون المعنيون</h3><span class="end tag">${empCount(emps.length)}</span></div><div class="card-b" style="padding:0">${empTable(emps)}</div></div>
+      ${!isS?`<div class="card"><div class="card-h">${ic("calPlus",18)}<h3>تواريخ أيام الراحة</h3><span class="end tag">${dayCount(F.restDates.length)}</span></div><div class="card-b">${dateChips(F.restDates)}</div></div>`:""}
+      <div class="card"><div class="card-h">${ic("fileText",18)}<h3>${isS?"سبب تغيير جدول العمل":"سبب منح أيام الراحة"}</h3></div><div class="card-b"><p class="reason">${esc(isS?F.reason:F.restReason)}</p></div></div>
+      ${isS?`<div class="card"><div class="card-h">${ic("clip",18)}<h3>جدول العمل الجديد (المرفقات)</h3><span class="end tag">${F.files.length}</span></div><div class="card-b">${filesHTML(F.files)}</div></div>`:""}
+      <div class="card" style="margin-top:16px"><div class="form-foot" style="border-top:0;border-radius:var(--r-lg)">
+        <button class="btn btn-primary" id="submitBtn">${ic("send",17)} تأكيد وإرسال الطلب</button>
+        <button class="btn" id="backEdit">${ic("edit",16)} تعديل البيانات</button>
+        <span class="end">سينتقل الطلب تلقائيًا إلى فراس الدوسري</span>
+      </div></div>
+    </div>${sideInfo()}</div>`;
+  $("#backEdit").onclick=()=>{F.stage="edit";viewForm()};
+  $("#submitBtn").onclick=submitRequest;
+  bindFileLinks();
+}
+function submitRequest(){
+  const u=me(),now=Date.now(),isS=F.action==="schedule";
+  const id=`REQ-${new Date().getFullYear()}-${String(DB.seq++).padStart(4,"0")}`;
+  const r={id,type:"ws",title:WS_TITLE,action:F.action,requester:u.key,toDept:"hr",createdAt:now,
+    employees:draftEmployees(),reason:(isS?F.reason:F.restReason).trim(),
+    attachments:isS?F.files.map(f=>({...f})):[],status:"pending_exec",execs:[],
+    log:[{at:now,by:u.key,kind:"submit",text:"قدّم الطلب"},{at:now,by:"system",kind:"system",text:"انتقل الطلب تلقائيًا إلى فراس الدوسري للتنفيذ"}]};
+  if(isS){r.scope=F.scope;r.effectiveDate=F.effDate}else{r.restDates=[...F.restDates].sort()}
+  DB.requests.push(r);
+  notify("firas",`طلب جديد بانتظار التنفيذ من ${u.name} — ${ACTION[r.action].short}`,id);
+  save();F=null;
+  location.hash="#/sent/"+id;
+}
+function notify(to,text,reqId){DB.notifs.push({id:Math.random().toString(36).slice(2),to,at:Date.now(),text,reqId,read:false})}
+
+function viewSent(id){
+  const r=findReq(id);if(!r) return viewList();
+  V().innerHTML=`<div class="card success">
+    <div class="big">${ic("checkCircle",36)}</div>
+    <h2>تم إرسال الطلب بنجاح</h2>
+    <p>${WS_TITLE} — ${ACTION[r.action].short}</p>
+    <div class="rn"><span class="req-no" style="font-size:14px">${r.id}</span></div>
+    <div class="alert alert-ok" style="text-align:start">${ic("route",18)}<div>انتقل الطلب تلقائيًا إلى <b>فراس الدوسري</b> وحالته الآن ${badge(r.status)}. ستصلك الإشعارات عند كل تحديث على الطلب.</div></div>
+    <div class="row"><a class="btn btn-primary" href="#/req/${r.id}">${ic("eye",17)} عرض تفاصيل الطلب</a><a class="btn" href="#/requests">العودة إلى الطلبات</a></div>
+    <div class="demo-hint" style="text-align:start">${ic("flask",16)}<span>وضع التجربة: لمتابعة المسار جرّب الطلب بصفتك المنفّذ.</span><button class="btn btn-sm" data-sw="firas" data-go="${r.id}">التبديل إلى فراس الدوسري</button></div>
+  </div>`;
+  bindDemoHints();
+}
+
+/* =====================================================================
+   مكوّنات الإدخال
+   ===================================================================== */
+/* قائمة منسدلة تدعم البحث بالاسم أو الرقم الوظيفي */
+function Combo(host,{options,get,set,scopeN}){
+  host.className="combo";
+  host.innerHTML=`<button type="button" class="combo-btn input" aria-haspopup="listbox" aria-expanded="false"></button>
+    <div class="combo-pop" hidden>
+      <div class="combo-search">${ic("search",16)}<input type="text" placeholder="ابحث باسم الموظف أو رقمه الوظيفي" autocomplete="off" aria-label="بحث"></div>
+      <ul class="combo-list" role="listbox"></ul>
+      <div class="scope-note">${ic("shield",13)} يظهر الموظفون التابعون لنطاق إدارتك فقط (${empCount(scopeN)})</div>
+    </div>`;
+  const btn=$(".combo-btn",host),pop=$(".combo-pop",host),inp=$("input",pop),list=$(".combo-list",pop);
+  let act=0,filtered=options;
+  function paintBtn(){
+    const e=options.find(o=>o.no===get());
+    btn.innerHTML=e?`<span class="combo-val">${empAvatar(e,"")}<span><b>${esc(e.name)}</b><span class="combo-sub"><span class="eno">${e.no}</span><span>${esc(e.section)}</span><span>· ${esc(e.title)}</span></span></span></span><span class="combo-clear" data-clear role="button" aria-label="إزالة الاختيار" title="إزالة الاختيار">${ic("x",16)}</span>`
+      :`<span class="ph">اختر الموظف — ابحث بالاسم أو الرقم الوظيفي</span>${ic("chevDown",18)}`;
+  }
+  function paintList(){
+    const q=norm(inp.value);
+    filtered=options.filter(o=>!q||norm(o.name).includes(q)||o.no.includes(q));
+    if(act>=filtered.length) act=0;
+    list.innerHTML=filtered.length?filtered.map((o,i)=>`<li role="option" data-no="${o.no}" class="${i===act?"act":""}${o.no===get()?" sel":""}" aria-selected="${o.no===get()}">
+      <span class="ck">${o.no===get()?ic("check",16,2.2):""}</span><span class="nm">${esc(o.name)}</span><span class="meta"><span class="eno">${o.no}</span><span>${esc(o.section)}</span></span></li>`).join("")
+      :`<li class="none">لا توجد نتائج مطابقة ضمن نطاق إدارتك</li>`;
+  }
+  function open(){pop.hidden=false;btn.setAttribute("aria-expanded","true");inp.value="";act=Math.max(0,options.findIndex(o=>o.no===get()));paintList();inp.focus();const a=$(".act",list);if(a)a.scrollIntoView({block:"nearest"})}
+  function close(){pop.hidden=true;btn.setAttribute("aria-expanded","false")}
+  function choose(no){set(no);paintBtn();close();btn.focus()}
+  btn.onclick=e=>{if(e.target.closest("[data-clear]")){set(null);paintBtn();return}pop.hidden?open():close()};
+  inp.oninput=()=>{act=0;paintList()};
+  inp.onkeydown=e=>{
+    if(e.key==="ArrowDown"){act=Math.min(act+1,filtered.length-1);paintList();$(".act",list)?.scrollIntoView({block:"nearest"});e.preventDefault()}
+    else if(e.key==="ArrowUp"){act=Math.max(act-1,0);paintList();$(".act",list)?.scrollIntoView({block:"nearest"});e.preventDefault()}
+    else if(e.key==="Enter"){if(filtered[act])choose(filtered[act].no);e.preventDefault()}
+    else if(e.key==="Escape"){close();btn.focus()}
+  };
+  list.onmousedown=e=>{const li=e.target.closest("li[data-no]");if(li){e.preventDefault();choose(li.dataset.no)}};
+  paintBtn();
+}
+
+/* قائمة اختيار متعدد (Checklist) */
+function Checklist(host,{options,get,set}){
+  host.innerHTML=`<div class="cl">
+      <div class="cl-top"><div class="search-in">${ic("search",16)}<input class="input" type="search" placeholder="ابحث باسم الموظف أو رقمه الوظيفي" aria-label="بحث في الموظفين"></div></div>
+      <div class="cl-bar"><label><input type="checkbox" class="cl-all"><span class="cl-all-l">تحديد جميع الظاهرين</span></label><span class="cl-count"></span></div>
+      <ul class="cl-list"></ul>
+      <div class="scope-note">${ic("shield",13)} يظهر الموظفون التابعون لنطاق إدارتك فقط وفق الهيكل التنظيمي</div>
+    </div>
+    <div class="cl-selected"></div>`;
+  const inp=$(".cl-top input",host),list=$(".cl-list",host),all=$(".cl-all",host);
+  let visible=options;
+  const sel=()=>new Set(get());
+  function paintList(){
+    const q=norm(inp.value),s=sel();
+    visible=options.filter(o=>!q||norm(o.name).includes(q)||o.no.includes(q));
+    list.innerHTML=visible.length?visible.map(o=>`<li class="${s.has(o.no)?"on":""}"><label><input type="checkbox" data-no="${o.no}" ${s.has(o.no)?"checked":""}>${empAvatar(o)}
+      <span class="nm"><b>${esc(o.name)}</b><small>${esc(o.title)}</small></span><span class="meta"><span class="eno">${o.no}</span><span>${esc(o.section)}</span></span></label></li>`).join("")
+      :`<li class="none">لا توجد نتائج مطابقة</li>`;
+    paintMeta();
+  }
+  function paintMeta(){
+    const s=sel(),vis=visible.filter(o=>s.has(o.no)).length;
+    all.checked=visible.length>0&&vis===visible.length;
+    all.indeterminate=vis>0&&vis<visible.length;
+    all.disabled=!visible.length;
+    $(".cl-all-l",host).textContent=`تحديد جميع الظاهرين (${visible.length})`;
+    $(".cl-count",host).innerHTML=`تم تحديد <b>${s.size}</b> من ${options.length}`;
+    const chosen=options.filter(o=>s.has(o.no));
+    $(".cl-selected",host).innerHTML=`<div class="sel-head">${ic("users",16)}<b>الموظفون المحددون</b>${chosen.length?`<span class="pill">${chosen.length}</span><button type="button" class="link" data-clrall>إزالة الكل</button>`:""}</div>
+      ${chosen.length?`<div class="chips">${chosen.map(o=>`<span class="chip">${esc(o.name)} <span class="eno">${o.no}</span><button type="button" class="x" data-un="${o.no}" aria-label="إزالة ${esc(o.name)}">${ic("x",13)}</button></span>`).join("")}</div>`
+        :`<div class="chips-empty">لم يتم تحديد أي موظف بعد — يجب اختيار موظف واحد على الأقل.</div>`}`;
+  }
+  const commit=s=>{set(options.filter(o=>s.has(o.no)).map(o=>o.no))};
+  list.onchange=e=>{
+    const cb=e.target.closest("input[data-no]");if(!cb)return;
+    const s=sel();cb.checked?s.add(cb.dataset.no):s.delete(cb.dataset.no);
+    cb.closest("li").classList.toggle("on",cb.checked);
+    commit(s);paintMeta();
+  };
+  all.onchange=()=>{const s=sel();visible.forEach(o=>all.checked?s.add(o.no):s.delete(o.no));commit(s);paintList()};
+  inp.oninput=paintList;
+  host.addEventListener("click",e=>{
+    const un=e.target.closest("[data-un]");
+    if(un){const s=sel();s.delete(un.dataset.un);commit(s);paintList();return}
+    if(e.target.closest("[data-clrall]")){commit(new Set());paintList()}
+  });
+  paintList();
+}
+
+/* تقويم: اختيار يوم واحد أو عدة أيام */
+const WD=["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+function Calendar(host,{mode,state,key,min,get,set}){
+  let anchor=null;
+  const minISO=min?toISO(min):null;
+  if(!state[key]){
+    const s=mode==="single"?get():(get()[0]||null);
+    const d=s?parseISO(s):today();
+    state[key]=`${d.getFullYear()}-${d.getMonth()}`;
+  }
+  function paint(){
+    const [y,m]=state[key].split("-").map(Number);
+    const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),off=first.getDay();
+    const sel=new Set(mode==="single"?(get()?[get()]:[]):get());
+    const tISO=toISO(today());
+    const prevDisabled=min&&new Date(y,m,0)<min;
+    let cells="";
+    for(let i=0;i<off;i++) cells+=`<span></span>`;
+    for(let d=1;d<=days;d++){
+      const dd=new Date(y,m,d),iso=toISO(dd),wd=dd.getDay();
+      const dis=minISO&&iso<minISO;
+      cells+=`<button type="button" class="cal-d${wd===5||wd===6?" we":""}${iso===tISO?" today":""}${sel.has(iso)?" sel":""}" data-d="${iso}" ${dis?"disabled":""} aria-pressed="${sel.has(iso)}" aria-label="${fmtDW.format(dd)}">${d}</button>`;
+    }
+    host.innerHTML=`<div class="cal">
+      <div class="cal-h"><button type="button" class="cal-nav" data-nav="-1" aria-label="الشهر السابق" ${prevDisabled?"disabled":""}>${ic("chevRight",16)}</button>
+        <b>${fmtMon.format(first)} ${y}</b><button type="button" class="cal-nav" data-nav="1" aria-label="الشهر التالي">${ic("chevLeft",16)}</button></div>
+      <div class="cal-g">${WD.map(w=>`<span class="cal-wd">${w}</span>`).join("")}${cells}</div>
+      <div class="cal-legend"><span><i style="background:var(--brand)"></i>${mode==="single"?"التاريخ المحدد":"أيام محددة"}</span><span><i style="background:#fff;border:1.5px solid var(--brand);border-radius:50%;width:8px;height:8px"></i>اليوم</span><span style="color:#98A2B3">الجمعة والسبت بلون أفتح</span></div>
+    </div>`;
+  }
+  host.onclick=e=>{
+    const nav=e.target.closest("[data-nav]");
+    if(nav){const [y,m]=state[key].split("-").map(Number);const d=new Date(y,m+Number(nav.dataset.nav),1);state[key]=`${d.getFullYear()}-${d.getMonth()}`;paint();return}
+    const b=e.target.closest("[data-d]");if(!b||b.disabled)return;
+    const iso=b.dataset.d;
+    if(mode==="single"){set(get()===iso?null:iso)}
+    else{
+      const s=new Set(get());
+      if(e.shiftKey&&anchor&&anchor!==iso){
+        let a=parseISO(anchor<iso?anchor:iso);const end=parseISO(anchor<iso?iso:anchor);
+        while(a<=end){const x=toISO(a);if(!minISO||x>=minISO)s.add(x);a=addDays(a,1)}
+      }else{s.has(iso)?s.delete(iso):s.add(iso)}
+      anchor=iso;
+      set([...s].sort());
+    }
+    paint();
+  };
+  host._paint=paint;
+  paint();
+}
+
+/* رفع المرفقات بالسحب والإفلات */
+const EXT_OK=["xlsx","xls","csv","pdf","png","jpg","jpeg","webp","heic"];
+const ACCEPT=".xlsx,.xls,.csv,.pdf,.png,.jpg,.jpeg,.webp,.heic";
+function extOf(n){return (n.split(".").pop()||"").toLowerCase()}
+function fileIcon(ext){
+  if(["xlsx","xls","csv"].includes(ext)) return `<span class="fic fic-x">${ext==="csv"?"CSV":"XLS"}</span>`;
+  if(ext==="pdf") return `<span class="fic fic-p">PDF</span>`;
+  if(["png","jpg","jpeg","webp","heic"].includes(ext)) return `<span class="fic fic-i">IMG</span>`;
+  return `<span class="fic fic-o">FILE</span>`;
+}
+const kindOf=ext=>["xlsx","xls","csv"].includes(ext)?"ملف Excel":ext==="pdf"?"ملف PDF":"صورة";
+function Dropzone(host,{files,onChange,hint}){
+  host.innerHTML=`<div class="dz" tabindex="0" role="button" aria-label="رفع الملفات">
+      <div class="dz-ic">${ic("upload",22)}</div>
+      <div class="dz-t">اسحب الملفات وأفلتها هنا أو <span class="link">اختر من جهازك</span></div>
+      <div class="dz-h">${hint}</div>
+      <input type="file" class="dz-in" multiple accept="${ACCEPT}" hidden>
+    </div><ul class="files"></ul><input type="file" class="dz-rep" accept="${ACCEPT}" hidden>`;
+  const dz=$(".dz",host),inp=$(".dz-in",host),rep=$(".dz-rep",host),ul=$(".files",host);
+  let repIdx=-1;
+  function mk(f){
+    const ext=extOf(f.name);
+    if(!EXT_OK.includes(ext)){toast(`الملف «${esc(f.name)}» غير مدعوم — الصيغ المسموحة: Excel وPDF والصور`,"bad");return null}
+    if(f.size>10*1048576){toast(`الملف «${esc(f.name)}» يتجاوز 10 ميجابايت`,"bad");return null}
+    return {name:f.name,size:f.size,ext,url:URL.createObjectURL(f)};
+  }
+  function add(list){let n=0;for(const f of list){const x=mk(f);if(x){files.push(x);n++}}if(n){paint();onChange&&onChange();toast(n===1?"تم إرفاق الملف":`تم إرفاق ${n} ملفات`)}}
+  function paint(){
+    ul.innerHTML=files.map((f,i)=>`<li class="file">${fileIcon(f.ext)}<div class="fmeta"><b title="${esc(f.name)}">${esc(f.name)}</b><span>${kindOf(f.ext)} · ${fmtSize(f.size)}</span></div>
+      <div class="fact">${f.url?`<a class="btn btn-sm btn-ghost" href="${f.url}" target="_blank" rel="noopener">${ic("eye",15)} عرض</a>`:""}
+      <button type="button" class="btn btn-sm" data-rep="${i}">${ic("refresh",14)} استبدال</button>
+      <button type="button" class="btn btn-sm btn-danger" data-del="${i}" aria-label="حذف الملف">${ic("x",14)} حذف</button></div></li>`).join("");
+  }
+  dz.onclick=()=>inp.click();
+  dz.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click()}};
+  inp.onchange=()=>{add(inp.files);inp.value=""};
+  ["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add("over")}));
+  ["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove("over")}));
+  dz.addEventListener("drop",e=>add(e.dataTransfer.files));
+  ul.onclick=e=>{
+    const d=e.target.closest("[data-del]"),r=e.target.closest("[data-rep]");
+    if(d){const f=files.splice(Number(d.dataset.del),1)[0];if(f&&f.url)URL.revokeObjectURL(f.url);paint();onChange&&onChange();toast("تم حذف الملف","info")}
+    if(r){repIdx=Number(r.dataset.rep);rep.click()}
+  };
+  rep.onchange=()=>{const f=rep.files[0];rep.value="";if(!f||repIdx<0)return;const x=mk(f);if(!x)return;const old=files[repIdx];if(old&&old.url)URL.revokeObjectURL(old.url);files[repIdx]=x;paint();onChange&&onChange();toast("تم استبدال الملف")};
+  paint();
+}
+
+/* ---------- عناصر العرض المشتركة ---------- */
+function empTable(emps){
+  return `<table class="emp-tbl"><thead><tr><th>الموظف</th><th>الرقم الوظيفي</th><th>القسم</th><th>المسمى الوظيفي</th></tr></thead><tbody>
+    ${emps.map(e=>`<tr><td><span class="emp-cell">${empAvatar(e)}${esc(e.name)}</span></td><td><span class="eno">${e.no}</span></td><td>${esc(e.section)}</td><td>${esc(e.title)}</td></tr>`).join("")}</tbody></table>`;
+}
+function dateChips(ds){
+  return `<div class="date-chips">${[...ds].sort().map(d=>{const x=parseISO(d);return `<div class="dchip"><span class="d">${x.getDate()}</span><div><b>${fmtWd.format(x)}</b><small>${fmtMon.format(x)} ${x.getFullYear()}</small></div></div>`}).join("")}</div>`;
+}
+function filesHTML(fs,empty="لا توجد مرفقات"){
+  if(!fs||!fs.length) return `<div class="chips-empty">${empty}</div>`;
+  return `<ul class="files" style="margin:0">${fs.map(f=>`<li class="file">${fileIcon(f.ext)}<div class="fmeta"><b title="${esc(f.name)}">${esc(f.name)}</b><span>${kindOf(f.ext)} · ${fmtSize(f.size)}</span></div>
+    <div class="fact">${f.url?`<a class="btn btn-sm" href="${f.url}" target="_blank" rel="noopener">${ic("eye",15)} عرض</a>`:`<button type="button" class="btn btn-sm" data-demo-file>${ic("eye",15)} عرض</button>`}</div></li>`).join("")}</ul>`;
+}
+function bindFileLinks(){$$("[data-demo-file]").forEach(b=>b.onclick=()=>toast("ملف نموذجي ضمن البيانات التجريبية — غير متاح للعرض","info"))}
+
+/* =====================================================================
+   4) تفاصيل الطلب
+   ===================================================================== */
+let EXEC={}; /* مسودات التنفيذ لدى فراس لكل طلب */
+function stages(r){
+  const last=k=>{const l=[...r.log].reverse().find(x=>x.kind===k);return l?l.at:null};
+  const st=r.status;
+  const s=[
+    {t:"تقديم الطلب",who:PEOPLE[r.requester].name,role:"المدير المباشر",state:"done",at:r.createdAt},
+    {t:"التنفيذ",who:"فراس الدوسري",role:"أخصائي الموارد البشرية",state:"pending",at:null},
+    {t:"المراجعة النهائية",who:"خالد بدر السعيد",role:"مدير الموارد البشرية",state:"pending",at:null},
+    {t:"إكمال الطلب",who:"النظام",role:"إشعار مقدم الطلب وحفظ السجل",state:"pending",at:null}
+  ];
+  if(st==="pending_exec"){s[1].state="cur";s[1].note="بانتظار بدء التنفيذ"}
+  if(st==="in_progress"){s[1].state="cur";s[1].note="قيد التنفيذ";s[1].at=last("start")}
+  if(st==="returned"){s[1].state="cur";s[1].note="معاد للتعديل";s[1].at=last("return");s[1].tag="returned"}
+  if(st==="pending_review"){s[1].state="done";s[1].at=last("exec");s[2].state="cur";s[2].note="بانتظار المراجعة"}
+  if(st==="completed"){s[1].state="done";s[1].at=last("exec");s[2].state="done";s[2].at=last("approve");s[3].state="done";s[3].at=last("approve");s[3].note="مكتمل"}
+  if(st==="rejected"){s[1].state="done";s[1].at=last("exec");s[2].state="bad";s[2].at=last("reject");s[2].note="مرفوض";s[3].state="skip";s[3].note="لم يكتمل — الطلب مرفوض"}
+  return s;
+}
+function viewDetail(id){
+  const r=findReq(id);
+  if(!r||r.type!=="ws"){V().innerHTML=`<div class="card"><div class="empty">${ic("alert",40,1.4)}<b>الطلب غير موجود</b><a class="btn" href="#/requests" style="margin-top:12px">العودة إلى الطلبات</a></div></div>`;return}
+  if(!canView(r)){V().innerHTML=`${crumbs({t:"الطلبات بين الأقسام",href:"#/requests"},{t:r.id})}<div class="card"><div class="empty">${ic("lock",40,1.4)}<b>غير مصرّح</b>لا تملك صلاحية الاطلاع على هذا الطلب.<div style="margin-top:12px"><a class="btn" href="#/requests">العودة إلى الطلبات</a></div></div></div>`;return}
+  const u=me(),rq=PEOPLE[r.requester],isS=r.action==="schedule",ok=ownerKey(r),op=ok&&PEOPLE[ok];
+  const st=stages(r);
+  V().innerHTML=`
+    ${crumbs({t:"الطلبات بين الأقسام",href:"#/requests"},{t:r.id})}
+    <a class="back" href="#/requests">${ic("arrowRight",16)} العودة إلى الطلبات</a>
+    <div class="card">
+      <div class="req-head">
+        <div class="rh-main"><div class="rh-ic">${ic(ACTION[r.action].icon,26)}</div><div style="min-width:0">
+          <div class="rh-top"><span class="req-no">${r.id}</span>${badge(r.status,true)}<span class="tag tag-brand">${ACTION[r.action].short}</span></div>
+          <h1>${WS_TITLE}</h1>
+          <div class="rh-meta"><span>${ic("user",15)} ${esc(rq.name)}</span><span>${ic("building",15)} ${esc(rq.dept)}</span><span>${ic("calendar",15)} ${dt(r.createdAt)}</span><span>${ic("swap",15)} إلى: إدارة الموارد البشرية</span></div>
+        </div></div>
+        <div class="turn${ok?"":" closed"}">
+          <div class="turn-l">${ok?`<span class="turn-pulse"></span> دورك الآن`:`${ic("lock",14)} الطلب مقفل`}</div>
+          ${ok?`<div class="owner">${avatar(op)}<div><b>${esc(op.name)}${ok===u.key?" (أنت)":""}</b><small>${r.status==="pending_review"?"المراجعة النهائية":"تنفيذ الإجراء في منصة جسر"} — ${esc(op.title)}</small></div></div>`
+             :`<div style="font-size:13px;color:var(--text-2)">${r.status==="completed"?"اكتمل الطلب ولا توجد إجراءات معلقة.":"رُفض الطلب وأُقفل."}</div>`}
+        </div>
+      </div>
+      <div class="hstep">${st.map((s,i)=>`<div class="hs ${s.state}"><span class="num">${s.state==="done"?ic("check",14,2.6):s.state==="bad"?ic("x",14,2.6):i+1}</span><div><b>${s.t}</b><small>${esc(s.who)}</small>${s.at?`<small>${fmtD.format(new Date(s.at))}</small>`:""}</div></div>`).join("")}</div>
+    </div>
+
+    <div class="detail-grid">
+      <div>
+        ${actionCard(r)}
+        <div class="card"><div class="card-h">${ic("fileText",18)}<h3>بيانات الطلب</h3></div><div class="card-b"><dl class="dl">
+          <div><dt>رقم الطلب</dt><dd><span class="req-no" style="font-size:13.5px">${r.id}</span></dd></div>
+          <div><dt>اسم الطلب</dt><dd>${WS_TITLE}</dd></div>
+          <div><dt>نوع الإجراء</dt><dd>${ACTION[r.action].label}</dd></div>
+          <div><dt>مقدم الطلب</dt><dd>${esc(rq.name)} <span class="muted" style="font-weight:400">— ${esc(rq.title)}</span></dd></div>
+          <div><dt>الإدارة التابع لها</dt><dd>${esc(rq.dept)}</dd></div>
+          <div><dt>تاريخ تقديم الطلب</dt><dd>${dt(r.createdAt)}</dd></div>
+          ${isS?`<div><dt>نطاق التعديل</dt><dd>${r.scope==="single"?"موظف واحد":"عدة موظفين"}</dd></div>
+                 <div><dt>تاريخ تطبيق الجدول الجديد</dt><dd>${dISOW(r.effectiveDate)}</dd></div>`
+               :`<div><dt>إجمالي أيام الراحة</dt><dd>${dayCount(r.restDates.length)}</dd></div>
+                 <div><dt>التصنيف</dt><dd>أيام راحة — لا تُخصم من الإجازة السنوية</dd></div>`}
+          <div><dt>الحالة الحالية</dt><dd>${badge(r.status)}</dd></div>
+          <div><dt>المسؤول عن المرحلة الحالية</dt><dd>${op?esc(op.name):"— لا يوجد (الطلب مقفل)"}</dd></div>
+        </dl></div></div>
+        <div class="card"><div class="card-h">${ic("users",18)}<h3>الموظفون المعنيون</h3><span class="end tag">${empCount(r.employees.length)}</span></div><div class="card-b" style="padding:0"><div class="tbl-wrap">${empTable(r.employees)}</div></div></div>
+        <div class="card"><div class="card-h">${ic("edit",18)}<h3>${isS?"سبب تغيير جدول العمل":"سبب منح أيام الراحة"}</h3></div><div class="card-b"><p class="reason">${esc(r.reason)}</p></div></div>
+        ${isS?`<div class="card"><div class="card-h">${ic("calClock",18)}<h3>تاريخ تطبيق الجدول الجديد</h3></div><div class="card-b">
+              <div class="date-big" style="max-width:420px"><div class="dd"><b>${parseISO(r.effectiveDate).getDate()}</b><small>${fmtMonS.format(parseISO(r.effectiveDate))}</small></div><div class="dt"><b>${dISOW(r.effectiveDate)}</b><span>يبدأ تطبيق جدول العمل الجديد من هذا التاريخ</span></div></div></div></div>`
+             :`<div class="card"><div class="card-h">${ic("calPlus",18)}<h3>تواريخ أيام الراحة</h3><span class="end tag">${dayCount(r.restDates.length)}</span></div><div class="card-b">${dateChips(r.restDates)}</div></div>`}
+        <div class="card"><div class="card-h">${ic("clip",18)}<h3>المرفقات</h3><span class="end tag">${r.attachments.length+(r.execs||[]).reduce((n,x)=>n+(x.proof||[]).length,0)}</span></div><div class="card-b">
+          <div class="muted" style="font-size:12.5px;margin-bottom:8px">${isS?"جدول العمل الجديد — مرفق من مقدم الطلب":"مرفقات مقدم الطلب"}</div>
+          ${filesHTML(r.attachments,isS?"لا توجد مرفقات":"لا توجد مرفقات — الإرفاق غير مطلوب في طلب أيام الراحة")}
+          ${(r.execs||[]).some(x=>(x.proof||[]).length)?`<div class="muted" style="font-size:12.5px;margin:14px 0 8px">إثبات التنفيذ — مرفق من فراس الدوسري</div>${filesHTML((r.execs||[]).flatMap(x=>x.proof||[]))}`:""}
+        </div></div>
+        ${(r.execs||[]).length?`<div class="card"><div class="card-h">${ic("history",18)}<h3>سجل التنفيذ</h3><span class="end tag">${r.execs.length===1?"مرة واحدة":r.execs.length===2?"مرتان":r.execs.length+" مرات"}</span></div><div class="card-b">
+          ${r.execs.map((x,i)=>`<div class="exec-box"><div class="eh">${avatar(PEOPLE.firas,"sm")}<b>التنفيذ ${r.execs.length>1?"رقم "+(i+1):""} — فراس الدوسري</b><small>${dt(x.at)}</small></div>
+            <p>${x.notes?esc(x.notes):'<span class="muted">لا توجد ملاحظات تنفيذ</span>'}</p>${(x.proof||[]).length?`<div style="margin-top:10px">${filesHTML(x.proof)}</div>`:""}</div>`).join("")}
+        </div></div>`:""}
+      </div>
+      <div>
+        <div class="card"><div class="card-h">${ic("route",18)}<h3>المسار الزمني للطلب</h3></div><div class="card-b">
+          <ol class="vtl">${st.map((s,i)=>`<li class="${s.state}"><span class="num">${s.state==="done"?ic("check",14,2.6):s.state==="bad"?ic("x",14,2.6):i+1}</span><div class="body">
+            <b>${s.t}</b><div class="who">${esc(s.who)} — ${esc(s.role)}</div>${s.at?`<div class="when">${dt(s.at)}</div>`:""}
+            ${s.state==="cur"?`<div class="st">${badge(r.status)}</div>`:s.state==="bad"?`<div class="st">${badge("rejected")}</div>`:s.note&&s.state==="skip"?`<div class="when">${s.note}</div>`:""}
+          </div></li>`).join("")}</ol></div></div>
+        <div class="card"><div class="card-h">${ic("history",18)}<h3>سجل الإجراءات والملاحظات</h3><span class="end tag">${r.log.length}</span></div><div class="card-b">
+          <ul class="log">${[...r.log].reverse().map(logItem).join("")}</ul></div></div>
+      </div>
+    </div>`;
+  bindDetail(r);
+}
+function logItem(l){
+  const sysE=l.by==="system",p=PEOPLE[l.by];
+  const tone=l.tone||(l.kind==="approve"?"ok":l.kind==="exec"?"":"");
+  return `<li>${sysE?`<span class="sys-ic">${ic("refresh",14)}</span>`:avatar(p,"sm")}<div class="lb">
+    <div class="lt">${sysE?`<span class="muted">النظام:</span> ${esc(l.text)}`:`<b>${esc(p.name)}</b> ${esc(l.text)}`}</div>
+    <div class="lw">${dt(l.at)} · ${rel(l.at)}</div>
+    ${l.note?`<div class="note ${tone}">${esc(l.note)}</div>`:""}
+    ${(l.files||[]).length?`<div class="latt">${l.files.map(f=>`<span class="chip plain">${ic("clip",13)} ${esc(f.name)}</span>`).join("")}</div>`:""}
+  </div></li>`;
+}
+function demoHint(next,id,text){
+  const p=PEOPLE[next];
+  const role=ROLES.find(r=>r.person===next);
+  return `<div class="demo-hint">${ic("flask",16)}<span>${text||`وضع التجربة: الخطوة التالية لدى <b>${esc(p.name)}</b>.`}</span><button class="btn btn-sm" data-sw="${role.key}" data-go="${id}">التبديل إلى ${esc(p.name)}</button></div>`;
+}
+function actionCard(r){
+  const u=me(),k=u.key,isS=r.action==="schedule",ok=ownerKey(r);
+  const lastReturn=[...r.log].reverse().find(x=>x.kind==="return");
+  /* فراس — بانتظار التنفيذ */
+  if(k==="firas"&&r.status==="pending_exec"){
+    return `<div class="card action-card"><div class="card-h">${ic("play",18)}<h3>طلب جديد بانتظار التنفيذ</h3><span class="end">${badge(r.status)}</span></div><div class="card-b">
+      <p style="margin:0 0 14px;color:var(--text-2)">وصل هذا الطلب من <b>${esc(PEOPLE[r.requester].name)}</b>. اطّلع على التفاصيل أدناه، ثم ابدأ التنفيذ لتغيير حالة الطلب إلى «قيد التنفيذ» وإعلام مقدم الطلب.</p>
+      <div class="act-row"><button class="btn btn-primary" id="startExec">${ic("play",17)} بدء التنفيذ</button><span class="end">${ic("lock",13)} لا تملك صلاحية إقفال الطلب نهائيًا</span></div></div></div>`;
+  }
+  /* فراس — قيد التنفيذ أو معاد للتعديل */
+  if(k==="firas"&&(r.status==="in_progress"||r.status==="returned")){
+    const d=EXEC[r.id]||(EXEC[r.id]={notes:"",files:[],confirm:false});
+    const n=r.employees.length;
+    const todo=isS
+      ?[`فتح ملف ${n===1?"الموظف":"الموظفين"} في منصة جسر: ${r.employees.map(e=>esc(e.name)+" ("+e.no+")").join("، ")}.`,
+        `تعديل جدول العمل وفق الجدول المرفق من مقدم الطلب.`,
+        `ضبط تاريخ بدء التطبيق على: <b>${dISOW(r.effectiveDate)}</b>.`]
+      :[`فتح ملف الموظف ${esc(r.employees[0].name)} (${r.employees[0].no}) في منصة جسر.`,
+        `إضافة ${dayCount(r.restDates.length)} راحة: ${[...r.restDates].sort().map(dISO).join("، ")}.`,
+        `التأكد من تسجيلها كأيام راحة <b>وليست إجازة سنوية</b>، دون خصم من رصيد الإجازات.`];
+    return `<div class="card action-card"><div class="card-h">${ic("tasks",18)}<h3>تنفيذ الطلب في منصة جسر</h3><span class="end">${badge(r.status)}</span></div><div class="card-b">
+      ${r.status==="returned"&&lastReturn?`<div class="alert alert-warn" style="margin-bottom:14px">${ic("undo",18)}<div><b>أعاد خالد بدر السعيد الطلب للتعديل</b> — ${rel(lastReturn.at)}<p>${esc(lastReturn.note)}</p></div></div>`:""}
+      <div class="muted" style="font-size:12.5px;margin-bottom:6px">المطلوب تنفيذه</div>
+      <ul class="todo">${todo.map(t=>`<li>${ic("check",15,2.2)}<span>${t}</span></li>`).join("")}</ul>
+      <div class="field" data-f="execNotes"><label class="flabel" for="execNotes">ملاحظات التنفيذ <span class="muted" style="font-weight:400">(اختياري)</span></label>
+        <textarea class="textarea" id="execNotes" placeholder="اكتب ما تم تنفيذه في منصة جسر وأي ملاحظات لمدير الموارد البشرية...">${esc(d.notes)}</textarea></div>
+      <div class="field"><div class="flabel">${ic("clip",16)} إرفاق إثبات التنفيذ <span class="muted" style="font-weight:400">(عند الحاجة)</span></div><div id="dzExec"></div></div>
+      <div class="field" data-f="confirm"><label class="confirm-box"><input type="checkbox" id="execConfirm" ${d.confirm?"checked":""}><span><b>أؤكد تنفيذ الإجراء المطلوب في منصة جسر</b><small>محاكاة: لا يوجد ربط فعلي بمنصة جسر في هذا النموذج — يتم التنفيذ يدويًا ثم التأكيد هنا.</small></span></label>
+        ${errHTML("يرجى تأكيد تنفيذ الإجراء في منصة جسر قبل الإرسال")}</div>
+      <div class="act-row"><button class="btn btn-primary" id="sendReview">${ic("send",17)} تم التنفيذ – إرسال للمراجعة</button>
+        <span class="end">${ic("lock",13)} الإقفال النهائي من صلاحية مدير الموارد البشرية فقط</span></div>
+    </div></div>`;
+  }
+  /* خالد — بانتظار المراجعة */
+  if(k==="khalid"&&r.status==="pending_review"){
+    const x=r.execs[r.execs.length-1];
+    return `<div class="card action-card"><div class="card-h">${ic("shield",18)}<h3>المراجعة النهائية</h3><span class="end">${badge(r.status)}</span></div><div class="card-b">
+      <div class="exec-box" style="margin-bottom:16px"><div class="eh">${avatar(PEOPLE.firas,"sm")}<b>ملاحظات التنفيذ — فراس الدوسري</b><small>${dt(x.at)}</small></div>
+        <p>${x.notes?esc(x.notes):'<span class="muted">لا توجد ملاحظات تنفيذ</span>'}</p>
+        ${(x.proof||[]).length?`<div style="margin-top:10px">${filesHTML(x.proof)}</div>`:`<div class="muted" style="font-size:12.5px;margin-top:6px">لم يُرفق إثبات تنفيذ.</div>`}</div>
+      <div class="act-row">
+        <button class="btn btn-success" id="approve">${ic("checkCircle",17)} اعتماد التنفيذ وإقفال الطلب</button>
+        <button class="btn btn-warn" id="return">${ic("undo",17)} إعادة إلى فراس للتعديل</button>
+        <button class="btn btn-danger" id="reject">${ic("xCircle",17)} رفض الطلب</button>
+      </div>
+      <div class="fhint">${ic("lock",13)} صلاحية الإقفال النهائي محصورة بمدير الموارد البشرية.</div>
+    </div></div>`;
+  }
+  /* الحالات المقفلة */
+  if(r.status==="completed"){
+    const a=[...r.log].reverse().find(x=>x.kind==="approve");
+    return `<div class="alert alert-ok" style="margin-bottom:16px">${ic("checkCircle",20)}<div><b>اكتمل الطلب وتم إقفاله</b> — ${a?dt(a.at):""}<p>اعتمد خالد بدر السعيد التنفيذ وأُشعر مقدم الطلب. حُفظت جميع البيانات والمرفقات وملاحظات التنفيذ والمراجعة في سجل الطلب${k===r.requester?"، ولا يمكن تعديل الطلب بعد إقفاله":""}.</p>${a&&a.note?`<p>ملاحظة المراجعة: ${esc(a.note)}</p>`:""}</div></div>`;
+  }
+  if(r.status==="rejected"){
+    const a=[...r.log].reverse().find(x=>x.kind==="reject");
+    return `<div class="alert alert-danger" style="margin-bottom:16px">${ic("xCircle",20)}<div><b>تم رفض الطلب</b> — ${a?dt(a.at):""}<p>سبب الرفض: ${a?esc(a.note):"—"}</p></div></div>`;
+  }
+  /* لا يوجد إجراء مطلوب من المستخدم الحالي */
+  const op=PEOPLE[ok];
+  return `<div class="card" style="margin-bottom:16px"><div class="card-b" style="display:flex;gap:12px;align-items:flex-start">
+    <span class="sys-ic" style="width:36px;height:36px">${ic("clock",18)}</span><div style="flex:1">
+    <b>لا يوجد إجراء مطلوب منك حاليًا</b>
+    <div class="muted" style="font-size:13px">الطلب الآن لدى <b style="color:var(--text)">${esc(op.name)}</b> — ${r.status==="pending_review"?"المراجعة النهائية":"تنفيذ الإجراء في منصة جسر"}. ستصلك الإشعارات عند كل تحديث.</div>
+    ${r.status==="returned"&&lastReturn?`<div class="alert alert-warn" style="margin-top:10px">${ic("undo",16)}<div><b>معاد للتعديل:</b> ${esc(lastReturn.note)}</div></div>`:""}
+    ${demoHint(ok,r.id)}</div></div></div>`;
+}
+function bindDetail(r){
+  bindFileLinks();bindDemoHints();
+  const u=me();
+  const s=$("#startExec");
+  if(s) s.onclick=()=>{
+    r.status="in_progress";r.log.push({at:Date.now(),by:"firas",kind:"start",text:"بدأ تنفيذ الطلب"});
+    notify(r.requester,`بدأ فراس الدوسري تنفيذ طلبك ${r.id}`,r.id);
+    save();toast("تم تغيير حالة الطلب إلى «قيد التنفيذ»");renderChrome();viewDetail(r.id);
+  };
+  const dz=$("#dzExec");
+  if(dz){
+    const d=EXEC[r.id];
+    Dropzone(dz,{files:d.files,hint:"لقطة شاشة من جسر أو ملف PDF — اختياري"});
+    $("#execNotes").oninput=e=>{d.notes=e.target.value};
+    $("#execConfirm").onchange=e=>{d.confirm=e.target.checked;if(d.confirm)clearErr("confirm")};
+    $("#sendReview").onclick=()=>{
+      if(!d.confirm){$('.field[data-f="confirm"]').classList.add("has-error");toast("يرجى تأكيد تنفيذ الإجراء في منصة جسر","bad");return}
+      modal({title:"إرسال الطلب للمراجعة النهائية",icon:"send",tone:"brand",
+        body:`<p style="margin:0">سيتم تغيير حالة الطلب إلى «بانتظار المراجعة» وإرساله تلقائيًا إلى <b>خالد بدر السعيد</b> — مدير الموارد البشرية.</p>`,
+        confirmText:"تم التنفيذ – إرسال للمراجعة",confirmIcon:"send",
+        onConfirm:()=>{
+          const now=Date.now(),proof=d.files.map(f=>({...f}));
+          r.execs=r.execs||[];r.execs.push({at:now,notes:d.notes.trim(),proof});
+          r.status="pending_review";
+          r.log.push({at:now,by:"firas",kind:"exec",text:"نفّذ الإجراء في منصة جسر وأرسل الطلب للمراجعة",note:d.notes.trim()||undefined,files:proof});
+          r.log.push({at:now,by:"system",kind:"system",text:"انتقل الطلب إلى خالد بدر السعيد للمراجعة النهائية"});
+          notify("khalid",`طلب بانتظار مراجعتك النهائية — نفّذه فراس الدوسري (${ACTION[r.action].short})`,r.id);
+          delete EXEC[r.id];save();renderChrome();viewDetail(r.id);window.scrollTo(0,0);
+          toast("تم إرسال الطلب إلى خالد بدر السعيد للمراجعة النهائية");
+        }});
+    };
+  }
+  const ap=$("#approve");
+  if(ap){
+    ap.onclick=()=>modal({title:"اعتماد التنفيذ وإقفال الطلب",icon:"checkCircle",tone:"ok",
+      body:`<p style="margin:0">سيتم تغيير حالة الطلب إلى <b>«مكتمل»</b> وإشعار مقدم الطلب (${esc(PEOPLE[r.requester].name)}) بإكمال الإجراء. لن يتمكن مقدم الطلب من تعديله بعد الإقفال.</p>`,
+      reasonLabel:"ملاحظة المراجعة",reasonPh:"ملاحظة تُحفظ في سجل الطلب...",confirmText:"اعتماد وإقفال الطلب",confirmClass:"btn-success",confirmIcon:"check",
+      onConfirm:v=>{
+        const now=Date.now();r.status="completed";r.closedAt=now;
+        r.log.push({at:now,by:"khalid",kind:"approve",text:"اعتمد التنفيذ وأقفل الطلب",note:v||undefined,tone:"ok"});
+        r.log.push({at:now,by:"system",kind:"system",text:"اكتمل الطلب وأُشعر مقدم الطلب، وحُفظت البيانات في سجل الطلب"});
+        notify(r.requester,`اكتمل طلبك ${r.id} وتم إقفاله — ${ACTION[r.action].short}`,r.id);
+        notify("firas",`اعتمد خالد بدر السعيد تنفيذك للطلب ${r.id}`,r.id);
+        save();renderChrome();viewDetail(r.id);window.scrollTo(0,0);toast("تم اعتماد التنفيذ وإقفال الطلب — الحالة: مكتمل");
+      }});
+    $("#return").onclick=()=>modal({title:"إعادة الطلب إلى فراس الدوسري للتعديل",icon:"undo",tone:"warn",
+      body:`<p style="margin:0">ستتغير حالة الطلب إلى «معاد للتعديل» ويعود إلى فراس الدوسري.</p>`,
+      reasonLabel:"سبب الإعادة",requireReason:true,reasonErr:"يرجى كتابة سبب الإعادة",reasonPh:"وضّح المطلوب تعديله...",confirmText:"إعادة للتعديل",confirmClass:"btn-primary",confirmIcon:"undo",
+      onConfirm:v=>{
+        const now=Date.now();r.status="returned";
+        r.log.push({at:now,by:"khalid",kind:"return",text:"أعاد الطلب إلى فراس الدوسري للتعديل",note:v,tone:"warn"});
+        r.log.push({at:now,by:"system",kind:"system",text:"عاد الطلب إلى فراس الدوسري"});
+        notify("firas",`أعاد خالد بدر السعيد الطلب ${r.id} إليك للتعديل`,r.id);
+        save();renderChrome();viewDetail(r.id);window.scrollTo(0,0);toast("تمت إعادة الطلب إلى فراس الدوسري","info");
+      }});
+    $("#reject").onclick=()=>modal({title:"رفض الطلب",icon:"xCircle",tone:"bad",
+      body:`<p style="margin:0">سيتم إقفال الطلب بحالة «مرفوض» وإشعار مقدم الطلب وفراس الدوسري بسبب الرفض.</p>`,
+      reasonLabel:"سبب الرفض",requireReason:true,reasonErr:"يرجى كتابة سبب الرفض",reasonPh:"اكتب سبب الرفض بوضوح...",confirmText:"رفض الطلب",confirmClass:"btn-danger-s",confirmIcon:"xCircle",
+      onConfirm:v=>{
+        const now=Date.now();r.status="rejected";r.closedAt=now;
+        r.log.push({at:now,by:"khalid",kind:"reject",text:"رفض الطلب",note:v,tone:"bad"});
+        r.log.push({at:now,by:"system",kind:"system",text:"أُقفل الطلب بحالة «مرفوض» وأُشعر مقدم الطلب"});
+        notify(r.requester,`تم رفض طلبك ${r.id} — ${ACTION[r.action].short}`,r.id);
+        notify("firas",`رفض خالد بدر السعيد الطلب ${r.id}`,r.id);
+        save();renderChrome();viewDetail(r.id);window.scrollTo(0,0);toast("تم رفض الطلب وإقفاله","bad");
+      }});
+  }
+}
+function bindDemoHints(){
+  $$("[data-sw]").forEach(b=>b.onclick=()=>{
+    const go=b.dataset.go;
+    DB.role=b.dataset.sw;save();
+    const p=me();toast(`أنت الآن تستخدم المنصة بصفتك: ${esc(p.name)}`,"info");
+    LS.tab=null;LS.status="";
+    if(location.hash==="#/req/"+go){renderChrome();route()}else location.hash="#/req/"+go;
+  });
+}
+
+/* =====================================================================
+   التشغيل
+   ===================================================================== */
+renderChrome();
+route();
+</script>
+</body>
+</html>
