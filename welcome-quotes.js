@@ -9,6 +9,10 @@
      الزمنية المضبوطة على جهاز المستخدم.
    - العبارة دالّة في التاريخ وحده: كل المستخدمين يرون العبارة نفسها في
      اليوم نفسه، ومن يخرج ويعود في اليوم نفسه يرى العبارة ذاتها.
+   - مصدر الوقت هو الخادم لا ساعة الجهاز: الترويسة Date في ردّ
+     /api/auth/me (يضعها الخادم في كل ردّ HTTP بلا أي تعديل عليه)، تُمرَّر
+     إلى fromServerDate(). جهاز ساعته غير مضبوطة لا يرى عبارة يوم آخر. لا
+     يُعاد إلى ساعة الجهاز إلا إن غابت الترويسة أو تعذّر تحليلها.
    - الفهرس = (رقم اليوم − يوم الارتكاز) mod 365، فلا تتكرّر عبارة قبل أن
      تكتمل الدورة كلها، ثم تبدأ دورة جديدة بالترتيب نفسه.
    - العبارات مرتّبة بالتناوب بين سبعة محاور (الطموح، النجاح، الإنجاز،
@@ -410,7 +414,22 @@ const WelcomeQuotes = (function () {
     return LIST[indexFor(ms)];
   }
 
-  return { forDate, indexFor, riyadhDay, LIST };
+  /* لحظة الخادم من ترويسة Date (صيغة HTTP: "Sun, 13 Dec 2026 10:00:00 GMT").
+     تعيد NaN إن غابت أو فسدت، فتعود forDate() إلى ساعة الجهاز. */
+  function fromServerDate(header) {
+    if (typeof header !== "string" || !header.trim()) return NaN;
+    const ms = Date.parse(header);
+    return Number.isFinite(ms) ? ms : NaN;
+  }
+
+  /* الساعة (0–23) بتوقيت الرياض — لتحية صباح/مساء من مصدر الوقت نفسه. */
+  function riyadhHour(at) {
+    let ms = at instanceof Date ? at.getTime() : (at == null ? NaN : Number(at));
+    if (!Number.isFinite(ms)) ms = Date.now();
+    return Math.floor(((ms + RIYADH_OFFSET_MS) % DAY_MS + DAY_MS) % DAY_MS / 3600000);
+  }
+
+  return { forDate, indexFor, riyadhDay, riyadhHour, fromServerDate, LIST };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = WelcomeQuotes;

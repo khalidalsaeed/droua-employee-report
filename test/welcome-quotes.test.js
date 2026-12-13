@@ -43,3 +43,18 @@ test("لحظة غير صالحة تعود إلى ساعة الجهاز بدل أ
   assert.equal(Q.forDate(new Date("x")), Q.forDate(Date.now()));
   assert.equal(Q.forDate(undefined), Q.forDate(Date.now()));
 });
+
+test("وقت الخادم: ترويسة Date تحدّد اليوم بتوقيت الرياض، وغيابها يعود إلى الجهاز", () => {
+  const ms = Q.fromServerDate("Sun, 13 Dec 2026 21:30:00 GMT");   /* 00:30 الرياض، 14 ديسمبر */
+  assert.equal(ms, Date.UTC(2026, 11, 13, 21, 30));
+  assert.equal(Q.forDate(ms), Q.forDate(new Date("2026-12-14T09:00:00Z")));
+  assert.notEqual(Q.forDate(ms), Q.forDate(new Date("2026-12-13T09:00:00Z")));
+  for (const bad of [null, undefined, "", "  ", "not a date", 42]) assert.ok(Number.isNaN(Q.fromServerDate(bad)));
+  assert.equal(Q.forDate(Q.fromServerDate(null)), Q.forDate(Date.now()));
+});
+
+test("ساعة الرياض للتحية من مصدر الوقت نفسه", () => {
+  assert.equal(Q.riyadhHour(Date.UTC(2026, 11, 13, 0, 59)), 3);
+  assert.equal(Q.riyadhHour(Date.UTC(2026, 11, 13, 9, 0)), 12);
+  assert.equal(Q.riyadhHour(Date.UTC(2026, 11, 13, 21, 0)), 0);
+});
