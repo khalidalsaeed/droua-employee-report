@@ -26,7 +26,7 @@ const Welcome = (function () {
   const EXIT_FALLBACK_MS = 900;
 
   const root = document.documentElement;
-  let el = null, btn = null, greetEl = null, roleEl = null;
+  let el = null, btn = null, greetEl = null, roleEl = null, quoteRow = null, quoteEl = null;
   let prevFocus = null, safety = 0, leaving = false, inerted = [], observer = null;
 
   function armed() {
@@ -36,10 +36,20 @@ const Welcome = (function () {
     try { sessionStorage.removeItem(FLAG); } catch (e) { /* وضع خاص/ممتلئ */ }
   }
 
-  /* الوقت المحلي للجهاز حرفيًا — لا خادم ولا منطقة زمنية مفروضة.
-     4:00 حتى 11:59 صباحًا، وما عداه مساءً. */
-  function greetingFor(date) {
-    const h = date.getHours();
+  /* لحظة العرض بحسب الخادم: ترويسة Date من ردّ /api/auth/me. ساعة الجهاز
+     احتياط فقط إن غابت الترويسة أو تعذّر تحليلها (أو لم تُحمَّل المكتبة). */
+  function serverNow(serverDate) {
+    const Q = typeof WelcomeQuotes !== "undefined" ? WelcomeQuotes : null;
+    const ms = Q ? Q.fromServerDate(serverDate) : NaN;
+    return Number.isFinite(ms) ? ms : Date.now();
+  }
+
+  /* التحية بتوقيت الرياض من وقت الخادم، أيًّا كانت المنطقة الزمنية للجهاز.
+     4:00 حتى 11:59 صباحًا، وما عداه مساءً. بلا المكتبة تُقرأ ساعة الجهاز. */
+  function greetingFor(at) {
+    const h = typeof WelcomeQuotes !== "undefined"
+      ? WelcomeQuotes.riyadhHour(at)
+      : new Date(at).getHours();
     return h >= 4 && h < 12 ? "صباح الخير" : "مساء الخير";
   }
 
@@ -87,7 +97,7 @@ const Welcome = (function () {
     setBackgroundInert(false);
     if (el && el.parentNode) el.parentNode.removeChild(el);
     root.classList.remove("welcoming");
-    el = btn = greetEl = roleEl = null;
+    el = btn = greetEl = roleEl = quoteRow = quoteEl = null;
     if (prevFocus && document.contains(prevFocus)) { try { prevFocus.focus(); } catch (e) {} }
     prevFocus = null;
   }
@@ -116,8 +126,9 @@ const Welcome = (function () {
   }
 
   /* تُستدعى من initAuthGate() بعد أن يعود /api/auth/me — أي بعد اكتمال
-     التحقق من الجلسة ومعرفة الاسم يقينًا. */
-  function show(user) {
+     التحقق من الجلسة ومعرفة الاسم يقينًا. serverDate: ترويسة Date من الردّ
+     نفسه (الردّ no-store فهي طازجة دائمًا). */
+  function show(user, serverDate) {
     /* لا يُعتمد على DOMContentLoaded وحده: لو عاد /api/auth/me من ذاكرة
        المتصفّح قبل اكتمال تحليل الصفحة، تُجهَّز المراجع هنا. */
     if (!el) init();
@@ -127,7 +138,8 @@ const Welcome = (function () {
 
     const name = typeof user === "object" && user && typeof user.name === "string"
       ? user.name.trim() : "";
-    const greeting = greetingFor(new Date());
+    const at = serverNow(serverDate);
+    const greeting = greetingFor(at);
     /* بلا اسم لا تُعرض قيمة بديلة ولا فاصلة معلّقة — التحية وحدها. */
     greetEl.textContent = name ? `${greeting}، ${name}` : greeting;
     /* الدور بتسميته العربية. الترجمة تأتي من AppNav.roleLabel — المصدر
@@ -139,6 +151,13 @@ const Welcome = (function () {
         ? AppNav.roleLabel(user && user.role) : "";
       roleEl.textContent = label;
       roleEl.hidden = !label;
+    }
+    /* عبارة اليوم: دالّة في تاريخ الرياض وحده، فهي واحدة لكل المستخدمين
+       طوال اليوم ولا تتغيّر بالخروج والعودة. بلا المكتبة يُحذف السطر. */
+    if (quoteRow && quoteEl) {
+      const quote = typeof WelcomeQuotes !== "undefined" ? WelcomeQuotes.forDate(at) : "";
+      quoteEl.textContent = quote;
+      quoteRow.hidden = !quote;
     }
 
     prevFocus = document.activeElement;
@@ -163,6 +182,8 @@ const Welcome = (function () {
     btn = document.getElementById("welcomeBtn");
     greetEl = document.getElementById("welcomeGreet");
     roleEl = document.getElementById("welcomeRole");
+    quoteRow = document.getElementById("welcomeQuoteRow");
+    quoteEl = document.getElementById("welcomeQuote");
     if (!btn || !greetEl) { teardown(); return; }
     safety = setTimeout(() => { if (el && !el.classList.contains("is-in")) teardown(); }, SAFETY_MS);
   }

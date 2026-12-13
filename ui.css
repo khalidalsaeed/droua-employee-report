@@ -578,26 +578,41 @@ body.has-tabbar .u-toast-wrap{bottom:calc(var(--nav-h) + var(--safe-b) + 12px)}
 /* الصنف .welcoming يوضع على <html> في رأس app-shell.html قبل أن يُرسم
    الجسم، فترتفع الطبقة الضبابية من أوّل إطار ولا يلمح المستخدم النظام
    قبل الترحيب. البطاقة تبقى غير مرئية حتى يُضاف is-in — أي بعد أن يعود
-   /api/auth/me بالاسم الحقيقي — فلا يظهر نصّ ناقص ولا اسم بديل. */
+   /api/auth/me بالاسم الحقيقي — فلا يظهر نصّ ناقص ولا اسم بديل.
+
+   التصميم المعتمد «الصقل الهادئ»: وهج ذهبي خافت خلف البطاقة، وعناصر
+   تظهر بالتتابع (العلامة ← التحية ← الدور ← عبارة اليوم ← السطر الترحيبي
+   ← الزر). التأخيرات معلّقة على .is-in وحده، فالخروج لا يعيد التتابع
+   معكوسًا بل تتلاشى البطاقة كتلةً واحدة. */
 .welcome{display:none}
 html.welcoming, html.welcoming body{overflow:hidden}
 html.welcoming .welcome{
   display:flex;align-items:center;justify-content:center;
   position:fixed;inset:0;z-index:400;   /* فوق الدرج (101) والحوار (201) والتنبيهات (300) */
-  padding:calc(24px + var(--safe-t)) 20px calc(24px + var(--safe-b));
+  padding:calc(22px + var(--safe-t)) 18px calc(22px + var(--safe-b));
   /* الموقع مموّه لا مخفي. تبدأ الطبقة أكثف قليلًا ثم تستقرّ عند is-in،
      فيبدو الدخول استقرارًا هادئًا لا ومضة. */
   background:rgba(245,242,236,.93);
   -webkit-backdrop-filter:blur(26px) saturate(1.04);
   backdrop-filter:blur(26px) saturate(1.04);
-  transition:opacity .45s ease, background .55s ease,
-             -webkit-backdrop-filter .55s ease, backdrop-filter .55s ease;
+  transition:opacity .45s ease, background .6s ease,
+             -webkit-backdrop-filter .6s ease, backdrop-filter .6s ease;
 }
 html.welcoming .welcome.is-in{
-  background:rgba(245,242,236,.72);
+  background:rgba(245,242,236,.66);
   -webkit-backdrop-filter:blur(18px) saturate(1.04);
   backdrop-filter:blur(18px) saturate(1.04);
 }
+/* وهج ذهبي خافت جدًا خلف البطاقة: يتّسع ويظهر مع is-in ويخبو مع الخروج. */
+.welcome::before{
+  content:"";position:absolute;left:50%;top:50%;
+  width:min(720px,150%);aspect-ratio:1.25;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(169,133,68,.15),transparent 72%);
+  pointer-events:none;opacity:0;scale:.86;
+  transition:opacity 1.1s ease .1s, scale 1.4s cubic-bezier(.22,.61,.36,1) .1s;
+}
+.welcome.is-in::before{opacity:1;scale:1}
+.welcome.is-leaving::before{opacity:0;transition-delay:0s}
 /* الخروج: تلاشي الطبقة مع تناقص شعاع الضباب إلى الصفر، فيعود الموقع
    إلى وضوحه تدريجيًا بدل أن يظهر دفعة واحدة. */
 html.welcoming .welcome.is-leaving{
@@ -613,49 +628,86 @@ html.welcoming .welcome.is-leaving{
 }
 
 .welcome-card{
-  width:min(440px,100%);position:relative;overflow:hidden;
-  background:var(--paper-2);border:1px solid var(--hair);border-radius:22px;
-  padding:34px 24px 28px;text-align:center;box-shadow:var(--shadow-lg);
-  opacity:0;transform:translateY(12px) scale(.98);
-  transition:opacity .5s cubic-bezier(.22,.61,.36,1),
-             transform .5s cubic-bezier(.22,.61,.36,1);
+  width:min(450px,100%);position:relative;z-index:1;
+  background:var(--paper-2);border:1px solid var(--hair);border-radius:24px;
+  padding:40px 30px 30px;text-align:center;
+  box-shadow:0 1px 2px rgba(25,24,21,.04), 0 34px 70px -34px rgba(22,40,59,.45);
+  opacity:0;transform:translateY(16px) scale(.975);
+  transition:opacity .65s cubic-bezier(.22,.61,.36,1),
+             transform .75s cubic-bezier(.22,.61,.36,1);
 }
+/* خيط ذهبي في أعلى البطاقة يتلاشى عند طرفيه. */
 .welcome-card::before{
-  content:"";position:absolute;inset-inline:0;top:0;height:2px;
-  background:linear-gradient(90deg,transparent,var(--brass),transparent);opacity:.8;
+  content:"";position:absolute;inset-inline:18%;top:-1px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--brass),transparent);
 }
 .welcome.is-in .welcome-card{opacity:1;transform:none}
 
+/* عناصر البطاقة: تنزلق قليلًا وتظهر بالتتابع بعد البطاقة. أثناء الخروج
+   تبقى ظاهرة فتتلاشى مع البطاقة دفعة واحدة. */
+.welcome-card > *{
+  opacity:0;transform:translateY(8px);
+  transition:opacity .55s ease, transform .6s cubic-bezier(.22,.61,.36,1);
+}
+.welcome.is-in .welcome-card > *,
+.welcome.is-leaving .welcome-card > *{opacity:1;transform:none}
+.welcome.is-in .welcome-brand{transition-delay:.12s}
+.welcome.is-in .welcome-greet{transition-delay:.2s}
+.welcome.is-in .welcome-role{transition-delay:.28s}
+.welcome.is-in .welcome-sub{transition-delay:.62s}
+.welcome.is-in .welcome-btn{transition-delay:.72s,.72s,0s,0s,0s}   /* الظهور متأخّر، والتمرير فوري */
+
 .welcome-brand{
   display:flex;justify-content:center;align-items:baseline;gap:7px;
-  margin-bottom:18px;font-family:var(--serif);font-size:13px;color:var(--ink-soft);
+  margin-bottom:20px;font-family:var(--serif);font-size:13px;color:var(--ink-soft);
 }
 .welcome-brand b{font-weight:700;color:var(--slate)}
 .welcome-brand i{font-style:normal;color:var(--brass);font-size:15px}
 
 .welcome-greet{
-  margin:0 0 10px;font-family:var(--serif);font-weight:700;
-  font-size:clamp(24px,6vw,32px);line-height:1.3;color:var(--slate);
+  margin:0 0 6px;font-family:var(--serif);font-weight:700;
+  font-size:clamp(26px,7vw,33px);line-height:1.3;color:var(--slate);
   /* يحجز سطرًا مسبقًا فلا تقفز البطاقة لحظة وصول الاسم. */
   min-height:1.3em;overflow-wrap:anywhere;
 }
 /* دور المستخدم: سطر تابع للاسم لا عنوان مستقلّ — أصغر وأهدأ، ويختفي
-   كليًّا حين لا تُعرف تسمية عربية للدور (الهامش السالب يجعل غيابه يعيد
-   التباعد إلى ما كان عليه بالضبط). */
+   كليًّا حين لا تُعرف تسمية عربية للدور. */
 .welcome-role{
-  margin:-4px 0 14px;font-size:14px;line-height:1.7;
+  margin:0 0 18px;font-size:14px;line-height:1.7;
   color:var(--ink-soft);font-weight:500;overflow-wrap:anywhere;
 }
-.welcome-sub{margin:0 0 26px;font-size:15px;line-height:1.8;color:var(--ink-soft)}
+.welcome-greet:has(+ .welcome-role[hidden]){margin-bottom:18px}
+
+/* عبارة اليوم بين خطّين شعريين ذهبيين. تظهر بتلاشٍ من الضبابية بعد الدور. */
+.welcome-quote{
+  display:flex;align-items:center;gap:12px;margin:0 0 14px;
+  filter:blur(6px);transform:translateY(6px);
+  transition:opacity .9s ease, filter .9s ease, transform .9s cubic-bezier(.22,.61,.36,1);
+}
+.welcome.is-in .welcome-quote{filter:blur(0);transition-delay:.48s}
+.welcome.is-leaving .welcome-quote{filter:none}
+.welcome-quote[hidden]{display:none}   /* display:flex أعلاه يُبطل hidden الافتراضي */
+.welcome-quote::before,
+.welcome-quote::after{
+  content:"";flex:1;min-width:18px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(169,133,68,.55));
+}
+.welcome-quote::after{transform:scaleX(-1)}
+.welcome-quote p{
+  margin:0;max-width:80%;font-family:var(--serif);font-weight:400;
+  font-size:16.5px;line-height:1.8;color:var(--slate-2);
+}
+
+.welcome-sub{margin:0 0 22px;font-size:14px;line-height:1.8;color:var(--ink-soft)}
 
 .welcome-btn{
-  width:100%;min-height:52px;
+  width:100%;min-height:54px;
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
   padding:14px 22px;border-radius:999px;
   background:var(--slate);border:1px solid var(--slate);color:#fff;
   font-family:var(--sans);font-size:16px;font-weight:600;cursor:pointer;
-  transition:background .25s ease,border-color .25s ease,
-             box-shadow .25s ease,transform .12s ease;
+  transition:opacity .55s ease, transform .6s cubic-bezier(.22,.61,.36,1),
+             background .25s ease, border-color .25s ease, box-shadow .3s ease;
 }
 .welcome-btn svg{flex:none;transition:transform .25s ease}
 /* داخل hover:hover حتى لا تعلق حالة التمرير على شاشة اللمس. */
@@ -666,18 +718,18 @@ html.welcoming .welcome.is-leaving{
   }
   .welcome-btn:hover svg{transform:translateX(-4px)}   /* RTL: الأمام يسارًا */
 }
-.welcome-btn:active{transform:translateY(1px)}
+.welcome.is-in .welcome-btn:active{transform:translateY(1px);transition-delay:0s}
 .welcome-btn:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 
-@media(min-width:600px){
-  .welcome-card{padding:40px 34px 32px}
-}
-/* حركة مخفَّضة: تُلغى الإزاحة والتحجيم فقط؛ آلية الإظهار تبقى كما هي
-   (الكتلة العامة أدناه تُصفّر مُدد الانتقال) فلا تظهر بطاقة بلا اسم. */
+/* حركة مخفَّضة: تُلغى الإزاحة والتحجيم والضبابية والتأخيرات؛ آلية الإظهار
+   تبقى كما هي (الكتلة العامة أدناه تُصفّر مُدد الانتقال) فلا تظهر بطاقة
+   بلا اسم. */
 @media(prefers-reduced-motion:reduce){
   .welcome-card,
-  .welcome.is-in .welcome-card{transform:none}
-  .welcome-btn:active{transform:none}
+  .welcome.is-in .welcome-card,
+  .welcome-card > *,
+  .welcome::before{transform:none;scale:1;filter:none !important;transition-delay:0s !important}
+  .welcome.is-in .welcome-btn:active{transform:none}
 }
 
 /* ---------- الحركة المخفَّضة ---------- */

@@ -58,3 +58,38 @@ test("ساعة الرياض للتحية من مصدر الوقت نفسه", () 
   assert.equal(Q.riyadhHour(Date.UTC(2026, 11, 13, 9, 0)), 12);
   assert.equal(Q.riyadhHour(Date.UTC(2026, 11, 13, 21, 0)), 0);
 });
+
+/* الربط بشاشة الترحيب الفعلية. */
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const ROOT = path.join(__dirname, "..");
+
+test("app-shell يحمّل المكتبة قبل welcome.js ويمرّر ترويسة Date من ردّ الخادم", () => {
+  const html = fs.readFileSync(path.join(ROOT, "app-shell.html"), "utf8");
+  const qi = html.indexOf('src="/welcome-quotes.js');
+  const wi = html.indexOf('src="/welcome.js');
+  assert.ok(qi > 0 && wi > qi, "welcome-quotes.js قبل welcome.js");
+  assert.match(html, /Welcome\.show\(j\.user,\s*r\.headers\.get\("Date"\)\)/);
+  assert.match(html, /id="welcomeQuote"/);
+  /* السطر الترحيبي باقٍ أسفل العبارة. */
+  assert.ok(html.indexOf('id="welcomeQuoteRow"') < html.indexOf('class="welcome-sub"'));
+});
+
+test("التحية بتوقيت الرياض لا بتوقيت الجهاز", () => {
+  const ctx = {
+    WelcomeQuotes: Q,
+    document: {
+      readyState: "complete",
+      documentElement: { classList: { contains: () => false, remove() {} } },
+      getElementById: () => null,
+    },
+    sessionStorage: { getItem: () => null, removeItem() {} },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "welcome.js"), "utf8") + "\nthis.W = Welcome;", ctx);
+  assert.equal(ctx.W.greetingFor(Date.UTC(2026, 11, 13, 1, 0)), "صباح الخير");   /* 04:00 الرياض */
+  assert.equal(ctx.W.greetingFor(Date.UTC(2026, 11, 13, 0, 59)), "مساء الخير");  /* 03:59 الرياض */
+  assert.equal(ctx.W.greetingFor(Date.UTC(2026, 11, 13, 8, 59)), "صباح الخير");  /* 11:59 الرياض */
+  assert.equal(ctx.W.greetingFor(Date.UTC(2026, 11, 13, 9, 0)), "مساء الخير");   /* 12:00 الرياض */
+});

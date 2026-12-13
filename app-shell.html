@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/assets/fonts/thmanyah-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/thmanyah-serif-display-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/ui.css?v=1">
+<link rel="stylesheet" href="/ui.css?v=2">
 <style>
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -474,6 +474,10 @@ try{ if(sessionStorage.getItem("droua:welcome")==="1") document.documentElement.
     <!-- دور المستخدم بتسميته العربية. hidden افتراضيًا: دور غير معروف لا
          يترك سطرًا فارغًا يوسّع البطاقة. -->
     <p class="welcome-role" id="welcomeRole" hidden></p>
+    <!-- عبارة اليوم من welcome-quotes.js: واحدة لكل المستخدمين في يوم الرياض
+         نفسه، بحسب وقت الخادم. hidden حتى تُملأ؛ لو تعذّر تحميل المكتبة يبقى
+         السطر محذوفًا ولا تتأثّر بقية الشاشة. -->
+    <div class="welcome-quote" id="welcomeQuoteRow" hidden><p id="welcomeQuote"></p></div>
     <p class="welcome-sub">مرحبًا بعودتك، كل شيء جاهز لتبدأ يومك.</p>
     <button type="button" class="welcome-btn" id="welcomeBtn">
       <span>الدخول إلى المنصة</span>
@@ -820,7 +824,8 @@ try{ if(sessionStorage.getItem("droua:welcome")==="1") document.documentElement.
      مع صفحة /expiring.html. يجب أن يسبق سكربت الصفحة لأن تعريفاته عامّة. -->
 <script src="/doc-status.js?v=1"></script>
 <!-- شاشة الترحيب. تُستدعى من initAuthGate() بعد /api/auth/me لا قبله. -->
-<script src="/welcome.js?v=1"></script>
+<script src="/welcome-quotes.js?v=1"></script>
+<script src="/welcome.js?v=2"></script>
 <!-- الحركة والتفاعل (dashboard-fx.js) والهيكل التنظيمي (org-core.js + org-chart.js). -->
 <script src="/motion.js?v=1"></script>
 <script src="/dashboard-fx.js?v=2"></script>
@@ -880,7 +885,9 @@ async function initAuthGate(){
     /* بعد التحقق من الجلسة ومعرفة الاسم يقينًا. لا تعرض شيئًا ما لم يكن
        هذا التحميل ناتجًا عن تسجيل دخول ناجح، و boot() يواصل جلب البيانات
        خلفها فلا يحتاج زرّ الدخول إلى إعادة تحميل. */
-    Welcome.show(j.user);
+    /* ترويسة Date: وقت الخادم لعبارة اليوم وتحية صباح/مساء بتوقيت الرياض
+       بدل ساعة الجهاز. قراءة ترويسة لا تمسّ التحقق ولا الصلاحيات. */
+    Welcome.show(j.user, r.headers.get("Date"));
     return true;
   }catch(err){
     location.href="/login.html";
